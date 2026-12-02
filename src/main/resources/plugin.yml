@@ -45,6 +45,10 @@ commands:
   petloadout:
     description: Rearrange the pets in your pet menu
     usage: /petloadout
+  wardrobe:
+    description: Switch between saved armour + pet sets
+    usage: /wardrobe
+    aliases: [loadout]
   blessings:
     description: Show the blessings the damage formulas are using now
     usage: /blessings

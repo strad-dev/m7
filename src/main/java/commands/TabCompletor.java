@@ -135,7 +135,7 @@ public class TabCompletor implements TabCompleter {
 
 			case "dungeonsettings" -> {
 				if(args.length == 1) {
-					for(String setting : new String[]{"difficulty", "mayor", "watcherfix", "badbonzo", "batbug"}) {
+					for(String setting : new String[]{"difficulty", "mayor", "watcherfix", "badbonzo", "batbug", "autostep", "gravity"}) {
 						if(setting.startsWith(args[0].toLowerCase())) completions.add(setting);
 					}
 				} else if(args.length == 2 && args[0].equalsIgnoreCase("difficulty")) {
@@ -159,6 +159,10 @@ public class TabCompletor implements TabCompleter {
 				} else if(args.length == 2 && args[0].equalsIgnoreCase("batbug")) {
 					for(plugin.BatBug b : plugin.BatBug.values()) {
 						if(b.id().startsWith(args[1].toLowerCase())) completions.add(b.id());
+					}
+				} else if(args.length == 2 && (args[0].equalsIgnoreCase("autostep") || args[0].equalsIgnoreCase("gravity"))) {
+					for(String v : new String[]{"on", "off"}) {
+						if(v.startsWith(args[1].toLowerCase())) completions.add(v);
 					}
 				}
 			}

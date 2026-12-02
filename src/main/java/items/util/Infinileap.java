@@ -130,7 +130,7 @@ public final class Infinileap implements MenuItem {
 			// Leaps are usually mid-air, so onGround is unreliable; false makes the next move() use air physics
 			// (~0.02/tick, ignores speed). Force grounded; gravity still applies, onGround only sets friction.
 			npc.setOnGround(true);
-			npc.hurtMarked = true;
+			npc.syncVelocity = true;
 			// The tracker lags a tick, so observers glide on pre-leap momentum. Broadcast position + zero velocity now.
 			PositionMoveRotation pmr = PositionMoveRotation.of(npc);
 			Utils.broadcastPacket(ClientboundTeleportEntityPacket.teleport(npc.getId(), pmr, EnumSet.noneOf(net.minecraft.world.entity.Relative.class), npc.onGround()));

@@ -84,7 +84,7 @@ public abstract class WitherLord {
 		boss.setAI(false);
 		boss.setSilent(true);
 		boss.setPersistent(true);
-		boss.setRemoveWhenFarAway(false);
+		boss.setPersistenceRequired(true);
 		// Formatted from maxHealth(), never hardcoded: Derpy doubles boss HP, so "800M" would show Maxor at half.
 		boss.customName(Utils.msg("<gold><bold>﴾ <red>" + displayName() + "<gold> ﴿ </bold><yellow>"
 				+ Utils.formatHealthM(maxHealth()) + "<red>❤"));

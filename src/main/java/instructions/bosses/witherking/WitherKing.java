@@ -370,7 +370,7 @@ public class WitherKing {
 			witherKing.setAI(false);
 			witherKing.setSilent(true);
 			witherKing.setPersistent(true);
-			witherKing.setRemoveWhenFarAway(false);
+			witherKing.setPersistenceRequired(true);
 			witherKing.customName(Utils.msg("<gold><bold>﴾ <red><obfuscated>Wither-King</obfuscated><gold> ﴿ </bold><yellow>5<red>❤"));
 			witherKing.setCustomNameVisible(true);
 			witherKing.getAttribute(Attribute.MAX_HEALTH).setBaseValue(5);
@@ -446,7 +446,7 @@ public class WitherKing {
 			dragons.put(color, dragon);
 			dragon.setSilent(true);
 			dragon.setPersistent(true);
-			dragon.setRemoveWhenFarAway(false);
+			dragon.setPersistenceRequired(true);
 			// Formatted, not "1B": Derpy doubles the dragons too.
 			dragon.customName(Utils.msg("<gold><bold>﴾ <red>" + dragonName + "<gold> ﴿ </bold><yellow>"
 					+ Utils.formatHealthM(damage.MobStats.WITHERED_DRAGON.internalHealth()) + "<red>❤"));

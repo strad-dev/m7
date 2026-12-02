@@ -284,7 +284,7 @@ public final class ClearManager {
 		bat.setAwake(true);
 		bat.setGravity(false);
 		bat.setPersistent(true);
-		bat.setRemoveWhenFarAway(false);
+		bat.setPersistenceRequired(true);
 		bat.setCustomNameVisible(false);
 		Objects.requireNonNull(bat.getAttribute(Attribute.MAX_HEALTH)).setBaseValue(1);
 		bat.setHealth(1);
@@ -323,7 +323,7 @@ public final class ClearManager {
 		z.setAI(false);
 		z.setSilent(true);
 		z.setPersistent(true);
-		z.setRemoveWhenFarAway(false);
+		z.setPersistenceRequired(true);
 		z.setCustomNameVisible(true);
 		z.addScoreboardTag(TAG_WIZARD_MOB);
 		damage.MobStats.apply(z, damage.MobStats.CRYPT_LURKER);
@@ -650,7 +650,7 @@ public final class ClearManager {
 		z.setAI(false);
 		z.setSilent(true);
 		z.setPersistent(true);
-		z.setRemoveWhenFarAway(false);
+		z.setPersistenceRequired(true);
 		z.setCustomNameVisible(true);
 		z.customName(Utils.msg("<red>Mimic <yellow>4M<red>❤"));
 		Objects.requireNonNull(z.getAttribute(Attribute.MAX_HEALTH)).setBaseValue(2);

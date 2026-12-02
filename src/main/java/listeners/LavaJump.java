@@ -122,7 +122,7 @@ public class LavaJump {
 
 			Vec3 m = npc.getDeltaMovement();
 			npc.setDeltaMovement(new Vec3(m.x(), launch, m.z()));
-			npc.hurtMarked = true;
+			npc.syncVelocity = true;
 			MovementAudit.startAirborneAudit(p, "lavajump");
 
 			Utils.debug(Utils.DebugType.SERVER, p, p.getName() + (superBounce ? " SUPER" : " normal") + " bounce (pitch "

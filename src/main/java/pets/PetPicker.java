@@ -1,6 +1,5 @@
 package pets;
 
-import loadout.SpectatorGuiAccess;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -28,7 +27,7 @@ import java.util.UUID;
  * Window a rule in {@link AutopetMenu} opens: a wall of pet heads to click.
  * <p>
  * Replaced a click-to-step button (six clicks to get back with five pets plus "off", other values hidden).
- * <b>One class, three {@link Mode}s</b>, since furniture, containment, spectator bypass and return ordering are
+ * <b>One class, three {@link Mode}s</b>, since furniture, containment and return ordering are
  * shared and a copy would drift:
  * <ul>
  *   <li>{@link Mode#PET} - single select, which pet the rule summons. Has an explicit <b>Off</b> button, since a
@@ -91,8 +90,6 @@ public final class PetPicker {
 		h.inv = gui;
 		draw(p, h);
 		p.openInventory(gui);
-		// Idle m7 spectators get container clicks refused; armed after open, removed in onClose, like PetMenu.
-		SpectatorGuiAccess.install(p);
 	}
 
 	private static String title(Autopet.Trigger t, Mode mode) {
@@ -294,15 +291,12 @@ public final class PetPicker {
 	}
 
 	/**
-	 * Every close. The spectator bypass armed on open has to come off or it stays for the session.
-	 * <p>
-	 * Escape returns to the autopet menu. Three guards: quit fires a close for a player already gone, shutdown
+	 * Every close. Escape returns to the autopet menu. Three guards: quit fires a close for a player already gone, shutdown
 	 * fires one while the scheduler refuses tasks, and another window ({@code /pets}, a Goldor terminal) may have
 	 * opened in the tick we waited, which a reopen would yank them out of.
 	 */
 	void onClose(InventoryCloseEvent e) {
 		if(!(e.getPlayer() instanceof Player p)) return;
-		SpectatorGuiAccess.uninstall(p);
 		if(swapping.remove(p.getUniqueId())) return; // reopen already in flight
 		if(!M7.getInstance().isEnabled()) return;
 		Bukkit.getScheduler().runTask(M7.getInstance(), () -> {

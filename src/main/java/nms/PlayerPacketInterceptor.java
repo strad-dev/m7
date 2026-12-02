@@ -27,7 +27,7 @@ public class PlayerPacketInterceptor extends ChannelDuplexHandler {
 	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
 		boolean trailing = afterClick && msg instanceof ServerboundUseItemPacket;
 		afterClick = msg instanceof ServerboundInteractPacket
-				|| (msg instanceof ServerboundUseItemOnPacket on && on.getHand() == InteractionHand.MAIN_HAND);
+				|| (msg instanceof ServerboundUseItemOnPacket on && on.hand() == InteractionHand.MAIN_HAND);
 		if(msg instanceof ServerboundPlayerActionPacket pkt) {
 			// Drop key (Q / Ctrl+Q) and bow release. DROP still goes to vanilla: CustomItems' PlayerDropItemEvent
 			// handler cancels the physical drop for class players while handleDrop fires the ability. A bow RELEASE
@@ -103,8 +103,8 @@ public class PlayerPacketInterceptor extends ChannelDuplexHandler {
 		//
 		// Server executor, not Bukkit runTask: same FIFO queue as the packet handler, so it runs just before vanilla
 		// processes the packet.
-		if(msg instanceof ServerboundUseItemOnPacket usePkt && usePkt.getHand() == InteractionHand.MAIN_HAND) {
-			net.minecraft.core.BlockPos bp = usePkt.getHitResult().getBlockPos();
+		if(msg instanceof ServerboundUseItemOnPacket usePkt && usePkt.hand() == InteractionHand.MAIN_HAND) {
+			net.minecraft.core.BlockPos bp = usePkt.hitResult().getBlockPos();
 			int bx = bp.getX(), by = bp.getY(), bz = bp.getZ();
 			MinecraftServer.getServer().execute(() -> {
 				CustomItems.forgetClickTeleport(player);
@@ -136,7 +136,7 @@ public class PlayerPacketInterceptor extends ChannelDuplexHandler {
 					CustomItems.noteRightClick(player, true);
 				}
 			});
-		} else if(msg instanceof ServerboundUseItemPacket airPkt && airPkt.getHand() == InteractionHand.MAIN_HAND) {
+		} else if(msg instanceof ServerboundUseItemPacket airPkt && airPkt.hand() == InteractionHand.MAIN_HAND) {
 			MinecraftServer.getServer().execute(() -> {
 				if(!trailing) CustomItems.forgetClickTeleport(player);
 				CustomItems.RightClick trailed = CustomItems.takeTrailingClick(player, trailing);

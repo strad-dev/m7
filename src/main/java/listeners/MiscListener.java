@@ -262,10 +262,10 @@ public class MiscListener implements Listener {
 
 					serverPlayer.setOnGround(false);
 					p.setVelocity(direction);
-					// Send motion now, not via hurtMarked next aiStep: that's a tick late and loses the first-tick
+					// Send motion now, not via syncVelocity next aiStep: that's a tick late and loses the first-tick
 					// rise. Immediate matches Hypixel, full 0.5 on tick 1.
 					serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
-					serverPlayer.hurtMarked = false;
+					serverPlayer.syncVelocity = false;
 					Integer fireTick = items.combat.BonzoStaff.bonzoFireTick.remove(windCharge.getEntityId());
 					int travelTicks = fireTick != null ? MinecraftServer.currentTick - fireTick : -1;
 					Location loc = p.getLocation();

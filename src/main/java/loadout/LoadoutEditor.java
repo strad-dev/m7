@@ -154,8 +154,6 @@ public class LoadoutEditor implements CommandExecutor, Listener {
 		refreshPalette(gui, holder);
 
 		p.openInventory(gui);
-		// Idle m7 players are spectators and vanilla refuses their container clicks; arm the bypass. No-op otherwise.
-		SpectatorGuiAccess.install(p);
 		p.sendMessage(Utils.msg("<gray>Editing <white><role>",
 				Placeholder.unparsed("role", role)));
 	}
@@ -198,7 +196,9 @@ public class LoadoutEditor implements CommandExecutor, Listener {
 						PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR,
 						HOTBAR_SWAP, HOTBAR_MOVE_AND_READD,
 						PICKUP_FROM_BUNDLE, PICKUP_ALL_INTO_BUNDLE, PICKUP_SOME_INTO_BUNDLE,
-						PLACE_FROM_BUNDLE, PLACE_ALL_INTO_BUNDLE, PLACE_SOME_INTO_BUNDLE -> { }
+						PLACE_FROM_BUNDLE, PLACE_ALL_INTO_BUNDLE, PLACE_SOME_INTO_BUNDLE -> {
+					if(p.getGameMode() == org.bukkit.GameMode.SPECTATOR) e.setCancelled(false);
+				}
 				default -> e.setCancelled(true);
 			}
 			return;
@@ -338,8 +338,7 @@ public class LoadoutEditor implements CommandExecutor, Listener {
 	private void finish(Player p, EditorHolder holder, boolean save) {
 		ItemStack[] snap = snapshots.remove(p.getUniqueId());
 		if(snap == null) return;
-		// finally: the spectator bypass rewrites EVERY container click from this player, so it must come off even
-		// if the save throws, or it stays armed all session. Same for the inventory, or it keeps palette copies.
+		// finally: the inventory must come back even if the save throws, or it keeps palette copies.
 		try {
 			if(save && holder != null) {
 				ItemStack[] arr = new ItemStack[41];
@@ -361,7 +360,6 @@ public class LoadoutEditor implements CommandExecutor, Listener {
 			}
 		} finally {
 			writeMain(p, snap);
-			SpectatorGuiAccess.uninstall(p);
 			p.setItemOnCursor(null); // don't leak a held palette copy
 			p.updateInventory();
 		}

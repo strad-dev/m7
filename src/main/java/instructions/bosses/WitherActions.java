@@ -394,7 +394,7 @@ public class WitherActions {
 
 				Vec3 v = new Vec3(vx, vy, vz);
 				w.setDeltaMovement(v);
-				w.hurtMarked = true;
+				w.syncVelocity = true;
 
 				// travel() no-ops under setAI(false), so move manually; noPhysics makes it a pure setPos.
 				w.move(MoverType.SELF, v);

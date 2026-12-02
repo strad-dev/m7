@@ -87,6 +87,19 @@ public final class Catalog {
 				.collect(Collectors.toCollection(ArrayList::new));
 	}
 
+	public static final List<org.bukkit.inventory.EquipmentSlot> WARDROBE_SLOTS = List.of(
+			org.bukkit.inventory.EquipmentSlot.HEAD, org.bukkit.inventory.EquipmentSlot.CHEST,
+			org.bukkit.inventory.EquipmentSlot.LEGS, org.bukkit.inventory.EquipmentSlot.FEET);
+
+	public static List<ItemStack> wardrobeOptions(org.bukkit.inventory.EquipmentSlot slot) {
+		List<ItemStack> out = new ArrayList<>();
+		for (ItemStack it : palette()) {
+			items.Wearable worn = ItemRegistry.wearable(it);
+			if (worn != null && worn.slot() == slot) out.add(it);
+		}
+		return out;
+	}
+
 	public static void export() {
 		try {
 			CatalogFile f = new CatalogFile();
@@ -101,6 +114,15 @@ public final class Catalog {
 			f.petSlots = new ArrayList<>(pets.PetMenu.petSlots());
 			f.defaultPet = pets.Pets.DEFAULT_PET.name();
 			f.autopet = autopetTriggers();
+			f.wardrobe = new ArrayList<>();
+			for (org.bukkit.inventory.EquipmentSlot slot : WARDROBE_SLOTS) {
+				List<String> options = new ArrayList<>();
+				for (ItemStack it : wardrobeOptions(slot)) {
+					String b64 = ItemSerial.toB64(it);
+					if (b64 != null) options.add(b64);
+				}
+				f.wardrobe.add(options);
+			}
 
 			Path file = dataDir().resolve("m7-item-catalog.json");
 			save(file, f);
@@ -173,7 +195,8 @@ public final class Catalog {
 				DeathBow.INSTANCE.build(),
 				StormChestplate.INSTANCE.build(ReforgeId.LOVING),
 				StormLeggings.INSTANCE.build(ReforgeId.NECROTIC),
-				StormBoots.INSTANCE.build(ReforgeId.NECROTIC));
+				StormBoots.INSTANCE.build(ReforgeId.NECROTIC),
+				items.util.GravityTalisman.INSTANCE.build());
 	}
 
 	/**
@@ -237,7 +260,8 @@ public final class Catalog {
 			"Renowned Thermodynamic Leggings",
 			"Renowned Thermodynamic Boots",
 			"Heroic Spirit Sceptre",
-			"Precise Death Bow");
+			"Precise Death Bow",
+			"Gravity Talisman");
 
 	/**
 	 * Boot self-check of the three places an item's identity is written, called from {@code M7.onEnable} before
@@ -357,6 +381,7 @@ public final class Catalog {
 		public String defaultPet;
 		/** Autopet triggers in menu order. */
 		public List<PetTrigger> autopet = new ArrayList<>();
+		public List<List<String>> wardrobe = new ArrayList<>();
 
 		/** As much of a trigger as a button needs. */
 		public static class PetTrigger {

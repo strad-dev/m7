@@ -47,7 +47,7 @@ import plugin.Utils;
  */
 public class DungeonSettings implements CommandExecutor {
 	private static final String USAGE =
-			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off]]";
+			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off] | autostep [on|off] | gravity [on|off]]";
 
 	/**
 	 * Typed mode names, joined from {@link Difficulty} so the usage line can't drift from the enum.
@@ -81,6 +81,8 @@ public class DungeonSettings implements CommandExecutor {
 			case "watcherfix" -> watcherFix(sender, args);
 			case "badbonzo" -> badBonzo(sender, args);
 			case "batbug" -> batBug(sender, args);
+			case "autostep" -> talisman(sender, args, true);
+			case "gravity" -> talisman(sender, args, false);
 			default -> sender.sendMessage(Utils.msg(USAGE));
 		}
 		return true;
@@ -104,6 +106,12 @@ public class DungeonSettings implements CommandExecutor {
 		sender.sendMessage(Utils.msg("<dark_gray>- <gray>batbug: <yellow><value>  <dark_gray><desc>",
 				Placeholder.unparsed("value", BatBug.current().id()),
 				Placeholder.unparsed("desc", describe(BatBug.current()))));
+		if(sender instanceof Player p) {
+			sender.sendMessage(Utils.msg("<dark_gray>- <gray>autostep: <yellow>" + onOff(plugin.Talismans.autostep(p))
+					+ "  <dark_gray>yours only: step height " + plugin.Talismans.STEP_HEIGHT + " (experimental)"));
+			sender.sendMessage(Utils.msg("<dark_gray>- <gray>gravity: <yellow>" + onOff(plugin.Talismans.gravity(p))
+					+ "  <dark_gray>yours only: gravity " + plugin.Talismans.GRAVITY + " at run start, the Gravity Talisman item switches it (experimental)"));
+		}
 		sender.sendMessage(Utils.msg("<dark_gray>Change one with <white>/dungeonsettings <setting> [value]"));
 	}
 
@@ -200,6 +208,37 @@ public class DungeonSettings implements CommandExecutor {
 		Bukkit.broadcast(Utils.msg("<gold><bold>BAD BONZO<reset><gray> is now <yellow><value>",
 				Placeholder.unparsed("value", next.id())));
 		Bukkit.broadcast(Utils.msg("<gray><desc>", Placeholder.unparsed("desc", describe(next))));
+	}
+
+	private static void talisman(CommandSender sender, String[] args, boolean autostep) {
+		if(!(sender instanceof Player p)) {
+			sender.sendMessage(Utils.msg("<red>Only players have talismans"));
+			return;
+		}
+		boolean now = autostep ? plugin.Talismans.autostep(p) : plugin.Talismans.gravity(p);
+		boolean next = !now;
+		if(args.length >= 2) {
+			switch(args[1].toLowerCase()) {
+				case "on", "true", "enabled", "yes" -> next = true;
+				case "off", "false", "disabled", "no" -> next = false;
+				default -> {
+					sender.sendMessage(Utils.msg(USAGE));
+					return;
+				}
+			}
+		}
+		applyTalisman(p, autostep, next);
+	}
+
+	static void applyTalisman(Player p, boolean autostep, boolean on) {
+		if(autostep) plugin.Talismans.setAutostep(p, on);
+		else plugin.Talismans.setGravity(p, on);
+		p.sendMessage(Utils.msg("<yellow>" + (autostep ? "Autostep" : "Gravity") + " Talisman: <white>" + onOff(on)
+				+ " <dark_gray>(only you)"));
+	}
+
+	private static String onOff(boolean on) {
+		return on ? "on" : "off";
 	}
 
 	private static void batBug(CommandSender sender, String[] args) {

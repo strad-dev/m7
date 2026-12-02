@@ -38,7 +38,8 @@ import java.util.UUID;
  * text form works either way; the network gates it to admins (see {@code M7Bridge}).
  */
 public final class SettingsMenu implements Listener {
-	private static final int DIFFICULTY_SLOT = 0, MAYOR_SLOT = 1, WATCHER_FIX_SLOT = 2, BAD_BONZO_SLOT = 3, BAT_BUG_SLOT = 4;
+	private static final int DIFFICULTY_SLOT = 0, MAYOR_SLOT = 1, WATCHER_FIX_SLOT = 2, BAD_BONZO_SLOT = 3, BAT_BUG_SLOT = 4,
+			AUTOSTEP_SLOT = 5, GRAVITY_SLOT = 6;
 
 	/** On every button so right-click isn't a secret. */
 	private static final String CYCLE_HINT = "<yellow>Click to change <dark_gray>(right-click to go back)";
@@ -104,6 +105,12 @@ public final class SettingsMenu implements Listener {
 		batLore.add(CYCLE_HINT);
 		inv.setItem(BAT_BUG_SLOT, button(Material.BAT_SPAWN_EGG, "<gold>Bat Bug", batLore));
 
+		inv.setItem(AUTOSTEP_SLOT, button(Material.RABBIT_FOOT, "<gold>Autostep Talisman",
+				talismanLore(plugin.Talismans.autostep(p), "<gray>Step height " + plugin.Talismans.STEP_HEIGHT + " <dark_gray>(vanilla 0.6)")));
+		inv.setItem(GRAVITY_SLOT, button(Material.HEAVY_CORE, "<gold>Gravity Talisman",
+				talismanLore(plugin.Talismans.gravity(p), "<gray>Gravity " + plugin.Talismans.GRAVITY + " <dark_gray>(vanilla 0.08)</dark_gray> at run start;",
+				"<gray>the item switches it mid-run")));
+
 		p.openInventory(inv);
 	}
 
@@ -128,6 +135,10 @@ public final class SettingsMenu implements Listener {
 			DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle());
 		} else if(e.getRawSlot() == BAT_BUG_SLOT) {
 			DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle());
+		} else if(e.getRawSlot() == AUTOSTEP_SLOT) {
+			DungeonSettings.applyTalisman(p, true, !plugin.Talismans.autostep(p));
+		} else if(e.getRawSlot() == GRAVITY_SLOT) {
+			DungeonSettings.applyTalisman(p, false, !plugin.Talismans.gravity(p));
 		} else {
 			return;
 		}
@@ -140,6 +151,19 @@ public final class SettingsMenu implements Listener {
 	}
 
 	// ===== helpers =====
+	private static List<String> talismanLore(boolean on, String... effect) {
+		List<String> lore = new ArrayList<>();
+		lore.add(option(!on, "<gray>", "Off"));
+		lore.add(option(on, "<gold>", "On"));
+		lore.add("");
+		lore.addAll(List.of(effect));
+		lore.add("<gray>Only changes you, not the party");
+		lore.add("<light_purple>Experimental");
+		lore.add("");
+		lore.add("<yellow>Click to toggle");
+		return lore;
+	}
+
 	/** One option line: active value is bold and keeps its colour. */
 	private static String option(boolean selected, String colour, String displayName) {
 		return selected ? colour + "<bold>" + displayName : "<dark_gray>" + displayName;

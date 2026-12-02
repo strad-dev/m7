@@ -11,6 +11,7 @@ import items.tools.Dungeonbreaker;
 import items.tools.GyrokineticWand;
 import items.tools.InfinityboomTNT;
 import items.tools.TacticalInsertion;
+import items.util.GravityTalisman;
 import items.util.Infinileap;
 import items.util.PitchinRod;
 import items.util.SkyblockMenu;
@@ -52,7 +53,7 @@ public final class ItemRegistry {
 			CowHat.INSTANCE, ThermodynamicHelmet.INSTANCE, ThermodynamicChestplate.INSTANCE,
 			ThermodynamicLeggings.INSTANCE, ThermodynamicBoots.INSTANCE, SpringBootsItem.INSTANCE,
 			// no ability, no stats
-			Infinileap.INSTANCE, SkyblockMenu.INSTANCE, PitchinRod.INSTANCE);
+			Infinileap.INSTANCE, SkyblockMenu.INSTANCE, PitchinRod.INSTANCE, GravityTalisman.INSTANCE);
 
 	private static final Map<String, Item> BY_LORE_ID = new LinkedHashMap<>();
 	private static final Map<String, Item> BY_NAME = new LinkedHashMap<>();

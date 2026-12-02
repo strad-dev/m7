@@ -5,6 +5,7 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.craftbukkit.entity.CraftWitherSkeleton;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.WitherSkeleton;
 import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.EntityEquipment;
@@ -46,7 +47,7 @@ public final class MobGroup {
 			mob.setAI(spec.aiEnabled());
 			mob.setSilent(spec.silent());
 			mob.setPersistent(spec.persistent());
-			mob.setRemoveWhenFarAway(false);
+			if(mob instanceof Mob m) m.setPersistenceRequired(true);
 			// Name first: MobStats looks these mobs up by display name. Its health figure is rewritten from the applied HP.
 			mob.customName(Utils.nameComponent(spec.customName()));
 			mob.setCustomNameVisible(true);

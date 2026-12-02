@@ -299,7 +299,7 @@ public final class Necron extends WitherLord {
 		nms.absSnapTo(Necron.MIDDLE_X, Necron.MIDDLE_Y, Necron.MIDDLE_Z, Necron.MIDDLE_YAW, Necron.MIDDLE_PITCH);
 		nms.setYHeadRot(Necron.MIDDLE_YAW); // undo aggro look-control so he faces forward
 		nms.setDeltaMovement(Vec3.ZERO);
-		nms.hurtMarked = true;
+		nms.syncVelocity = true;
 		PositionMoveRotation pmr = new PositionMoveRotation(new Vec3(Necron.MIDDLE_X, Necron.MIDDLE_Y, Necron.MIDDLE_Z), Vec3.ZERO, Necron.MIDDLE_YAW, Necron.MIDDLE_PITCH);
 		ClientboundTeleportEntityPacket pkt = ClientboundTeleportEntityPacket.teleport(nms.getId(), pmr, Collections.emptySet(), nms.onGround());
 		Utils.broadcastPacket(pkt);

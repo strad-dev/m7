@@ -140,6 +140,7 @@ public final class Loadouts {
 	// ===== apply to a real player =====
 	/** Equip a 41-slot loadout array, replacing the inventory. */
 	public static void apply(Player p, ItemStack[] arr) {
+		p.closeInventory();
 		PlayerInventory inv = p.getInventory();
 		for(int i = 0; i < 36; i++) inv.setItem(i, arr[i]);
 		inv.setHelmet(arr[36]);

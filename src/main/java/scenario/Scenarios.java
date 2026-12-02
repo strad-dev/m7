@@ -119,6 +119,7 @@ public final class Scenarios {
 		stage();
 		Goldor.INSTANCE.forceEndPhase();
 		pets.Pets.applyStartingPets();
+		plugin.Talismans.resetGravityToSettings();
 		// 0 = no countdown at all (countdownThenRun starts it now, silently).
 		int ticks = Math.max(0, countdown);
 		listeners.OutOfBounds.schedulePreRunReturns(t.spawn(w), ticks);

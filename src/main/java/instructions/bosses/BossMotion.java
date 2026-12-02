@@ -57,7 +57,7 @@ public final class BossMotion {
 				// keeps client-side interpolation
 				nmsEntity.setDeltaMovement(motion);
 
-				nmsEntity.hurtMarked = true;
+				nmsEntity.syncVelocity = true;
 
 				// Send position update to all nearby players
 				if(nmsEntity instanceof ServerPlayer serverPlayer) {

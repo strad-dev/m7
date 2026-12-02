@@ -18,7 +18,7 @@ public class NBT {
     }
 
     public static org.bukkit.inventory.ItemStack modify(org.bukkit.inventory.ItemStack stack, Consumer<CompoundTag> consumer) {
-        return modify(CraftItemStack.asNMSCopy(stack), consumer).asBukkitCopy();
+        return CraftItemStack.asBukkitCopy(modify(CraftItemStack.asNMSCopy(stack), consumer));
     }
 
     public static @Nullable String getId(org.bukkit.inventory.ItemStack stack) {

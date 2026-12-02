@@ -7,7 +7,7 @@
 
     <groupId>dev.strad</groupId>
     <artifactId>M7</artifactId>
-    <version>3.1.1</version>
+    <version>3.2.0</version>
 
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
@@ -112,7 +112,7 @@
         <dependency>
             <groupId>ca.bkaw</groupId>
             <artifactId>paper-nms</artifactId>
-            <version>26.2.build.129-stable</version>
+            <version>26.3.build.263-stable</version>
             <scope>provided</scope>
         </dependency>
         <!-- Tests only. No server, no mock framework: tests call code that runs without one. -->

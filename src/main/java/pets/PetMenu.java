@@ -2,7 +2,6 @@ package pets;
 
 import damage.Difficulty;
 import items.ItemFactory;
-import loadout.SpectatorGuiAccess;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -167,8 +166,6 @@ public final class PetMenu implements CommandExecutor, Listener {
 		if(arranging) sessions.put(p.getUniqueId(), new LinkedHashMap<>(Pets.layout(p)));
 		draw(p, holder);
 		p.openInventory(gui);
-		// Idle m7 players are spectators and vanilla refuses their container clicks; arm the bypass. No-op otherwise.
-		SpectatorGuiAccess.install(p);
 	}
 
 	/** Redraw the whole window from this mode's layout. */
@@ -384,14 +381,12 @@ public final class PetMenu implements CommandExecutor, Listener {
 		Map<Integer, PetType> layout = sessions.remove(id);
 		PetType held = carried.remove(id);
 		if(layout == null) return;
-		// finally, like the loadout editor: the spectator bypass rewrites EVERY container click from this player,
-		// so it must come off even if the save throws, and the cursor must be cleared or a pet head rides out.
+		// finally, like the loadout editor: the cursor must be cleared even if the save throws, or a pet head rides out.
 		try {
 			// A pet never ends up nowhere. 28 slots, five pets, so a free one exists.
 			if(held != null) Pets.placeInFirstFree(layout, held);
 			Pets.setLayout(p, layout);
 		} finally {
-			SpectatorGuiAccess.uninstall(p);
 			p.setItemOnCursor(null);
 			p.updateInventory();
 		}

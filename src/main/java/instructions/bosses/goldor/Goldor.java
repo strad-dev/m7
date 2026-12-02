@@ -585,7 +585,7 @@ public final class Goldor extends WitherLord {
 		net.minecraft.world.entity.LivingEntity nms = ((CraftWither) boss).getHandle();
 		nms.absSnapTo(x, y, z, yaw, nms.getXRot());
 		nms.setDeltaMovement(Vec3.ZERO);
-		nms.hurtMarked = true;
+		nms.syncVelocity = true;
 		PositionMoveRotation pmr = new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, yaw, nms.getXRot());
 		ClientboundTeleportEntityPacket pkt = ClientboundTeleportEntityPacket.teleport(nms.getId(), pmr, Collections.emptySet(), nms.onGround());
 		Utils.broadcastPacket(pkt);

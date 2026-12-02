@@ -794,7 +794,7 @@ public class Utils {
 	private static boolean overridesUseWithoutItem(Class<?> c) {
 		for(; c != null && c != net.minecraft.world.level.block.state.BlockBehaviour.class; c = c.getSuperclass()) {
 			if(c == net.minecraft.world.level.block.FenceBlock.class
-					|| c == net.minecraft.world.level.block.RedStoneWireBlock.class) return false;
+					|| c == net.minecraft.world.level.block.RedstoneWireBlock.class) return false;
 			try {
 				c.getDeclaredMethod("useWithoutItem", net.minecraft.world.level.block.state.BlockState.class,
 						net.minecraft.world.level.Level.class, net.minecraft.core.BlockPos.class,

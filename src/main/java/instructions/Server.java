@@ -128,6 +128,7 @@ public class Server {
 		// Starting pet (editor slot 51). At setup, not startSection (countdown end), or the warp-in runs on last
 		// run's pet and Max Speed. Late arrivals get it on join (PetMenu.onJoin); autopet RUN_START still wins.
 		pets.Pets.applyStartingPets();
+		plugin.Talismans.resetGravityToSettings();
 
 		if(section.equals("boss") || section.equals("maxor")) {
 			listeners.OutOfBounds.schedulePreRunReturns(world, section, MAXOR_GRACE_TICKS);
@@ -321,7 +322,7 @@ public class Server {
 			zombie.setSilent(true);
 			zombie.setAdult();
 			zombie.setPersistent(true);
-			zombie.setRemoveWhenFarAway(false);
+			zombie.setPersistenceRequired(true);
 			// Real HP/defense/types (MAP.md §5): 12M scaled by room depth (+10% per tier), so the name comes after
 			// apply(). Also clears the old negative armour attributes.
 			damage.MobStats.apply(zombie, damage.MobStats.ANGRY_ARCHAEOLOGIST
@@ -356,7 +357,7 @@ public class Server {
 		yellowShadowAssassin.setSilent(true);
 		yellowShadowAssassin.setAdult();
 		yellowShadowAssassin.setPersistent(true);
-		yellowShadowAssassin.setRemoveWhenFarAway(false);
+		yellowShadowAssassin.setPersistenceRequired(true);
 		yellowShadowAssassin.addScoreboardTag("ClearMiniboss"); // Yellow miniboss → green check + Wisdom V on kill
 		// 140M x 1.10 (depth II) = 154M (MAP.md §5). Not Storm's 145M Shadow Assassins. Humanoid + Arcane: those two
 		// Rulers, no Smite.
@@ -447,7 +448,7 @@ public class Server {
 		zombie.setAI(false);
 		zombie.setSilent(true);
 		zombie.setPersistent(true);
-		zombie.setRemoveWhenFarAway(false);
+		zombie.setPersistenceRequired(true);
 		zombie.setCustomNameVisible(true);
 		zombie.getEquipment().setItemInMainHand(new ItemStack(Material.BONE));
 		// +1 bonus per Crypt Lurker (cap 5), +1 for a Prince (ClearListener). damage/MobStats reads the tags, so set before apply().

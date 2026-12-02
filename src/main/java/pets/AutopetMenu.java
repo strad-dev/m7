@@ -1,7 +1,6 @@
 package pets;
 
 import damage.Difficulty;
-import loadout.SpectatorGuiAccess;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -62,7 +61,6 @@ public final class AutopetMenu implements Listener {
 		h.inv = gui;
 		draw(p, gui);
 		p.openInventory(gui);
-		SpectatorGuiAccess.install(p);
 	}
 
 	private void draw(Player p, Inventory gui) {
@@ -147,19 +145,10 @@ public final class AutopetMenu implements Listener {
 		else if(top instanceof Holder) e.setCancelled(true);
 	}
 
-	/**
-	 * Nothing is ever on the cursor here, but the spectator bypass armed on open has to come off, or it stays on
-	 * the connection for the rest of the session.
-	 */
 	@EventHandler
 	public void onClose(InventoryCloseEvent e) {
 		InventoryHolder top = e.getView().getTopInventory().getHolder();
-		if(top instanceof PetPicker.Holder) {
-			picker.onClose(e); // uninstalls too, and reopens this window unless it's the one swapping out
-			return;
-		}
-		if(!(top instanceof Holder)) return;
-		if(e.getPlayer() instanceof Player p) SpectatorGuiAccess.uninstall(p);
+		if(top instanceof PetPicker.Holder) picker.onClose(e); // reopens this window unless it's the one swapping out
 	}
 
 	/** Marker holder; no state, every value is read off the player's profile. */

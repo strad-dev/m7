@@ -87,8 +87,9 @@ public final class M7 extends JavaPlugin {
 		loadoutEditor = new LoadoutEditor();
 		petMenu = new pets.PetMenu();
 		commands.SettingsMenu settingsMenu = new commands.SettingsMenu();
+		wardrobe.Wardrobe wardrobeMenu = new wardrobe.Wardrobe();
 		for(String cmd : List.of("setup", "m7practice", "m7scenario", "eq", "reset", "verbose", "setspeed",
-				"class", "m7loadout", "dungeonsettings", "pets", "petloadout", "blessings")) {
+				"class", "m7loadout", "dungeonsettings", "pets", "petloadout", "blessings", "wardrobe")) {
 			PluginCommand command = getCommand(cmd);
 			switch(cmd) {
 				case "setup" -> command.setExecutor(new Setup());
@@ -104,6 +105,7 @@ public final class M7 extends JavaPlugin {
 				case "blessings" -> command.setExecutor(new BlessingsCommand());
 				// One menu in two modes; shares the instance the shutdown holds.
 				case "pets", "petloadout" -> command.setExecutor(petMenu);
+				case "wardrobe" -> command.setExecutor(wardrobeMenu);
 			}
 			command.setTabCompleter(new TabCompletor());
 		}
@@ -129,6 +131,8 @@ public final class M7 extends JavaPlugin {
 		getServer().getPluginManager().registerEvents(petMenu, this);
 		getServer().getPluginManager().registerEvents(petMenu.autopetMenu(), this);
 		getServer().getPluginManager().registerEvents(new pets.Autopet(), this);
+		getServer().getPluginManager().registerEvents(wardrobeMenu, this);
+		getServer().getPluginManager().registerEvents(Talismans.LISTENER, this);
 		// Invalidates the (player, path) stat cache on equipment changes (MAP.md §7).
 		getServer().getPluginManager().registerEvents(new damage.StatListener(), this);
 
@@ -137,6 +141,7 @@ public final class M7 extends JavaPlugin {
 		items.tools.Dungeonbreaker.start();
 
 		MaxSpeedSync.start();
+		Talismans.start();
 		// Terminator fire poller (5-tick cooldown, 4 with Thermodynamic).
 		getServer().getScheduler().runTaskTimer(this, items.bows.Terminator::pollAll, 1L, 1L);
 		// Boss-movement driver (BossScheduler's movement lane).
@@ -162,6 +167,7 @@ public final class M7 extends JavaPlugin {
 		getServer().getScheduler().runTask(this, () -> {
 			forceOwnLabel("class");
 			forceOwnLabel("m7loadout");
+			forceOwnLabel("wardrobe");
 		});
 	}
 
@@ -174,6 +180,7 @@ public final class M7 extends JavaPlugin {
 		if(ours == null) return;
 		if(!(getServer().getCommandMap() instanceof SimpleCommandMap map)) return;
 		Map<String, Command> known = map.getKnownCommands();
+		for(String alias : ours.getAliases()) known.put(alias, ours);
 		if(known.get(name) == ours) return;
 		known.remove(name);
 		known.put(name, ours);
@@ -188,6 +195,8 @@ public final class M7 extends JavaPlugin {
 		if(loadoutEditor != null) loadoutEditor.restoreAll();
 		// Same for a /petloadout pet on the cursor.
 		if(petMenu != null) petMenu.restoreAll();
+		wardrobe.Wardrobe.closeAll();
+		Talismans.stop();
 		SpringBoots.stop();
 		LavaJump.stop();
 		listeners.OutOfBounds.stop();

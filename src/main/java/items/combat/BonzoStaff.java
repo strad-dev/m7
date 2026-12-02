@@ -110,7 +110,7 @@ public final class BonzoStaff implements Weapon, AbilityItem {
 	 * player-thrown charge starts at 5. Bukkit's {@code (type, level)} constructor leaves it at 0, which is why ours
 	 * was punchable from the first tick. Extending it covers EVERY deflection path, not just the punch.
 	 * <p>
-	 * Reflection (private field), cached like {@code loadout.SpectatorGuiAccess}; a failed lookup is remembered.
+	 * Reflection (private field), cached; a failed lookup is remembered.
 	 * Verified on 26.2 with {@code javap}: {@code deflect} is {@code noDeflectTicks <= 0 && super.deflect(...)}.
 	 * <p>
 	 * Not synched, so the client still predicts the deflection: see {@code MiscListener.onPunchBonzoCharge}.
