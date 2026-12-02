@@ -37,7 +37,7 @@ public final class NecronChestplate implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(231, 65, 80), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(231, 65, 80), colouredName(reforge)), "POWER_WITHER_CHESTPLATE");
 	}
 
 	@Override

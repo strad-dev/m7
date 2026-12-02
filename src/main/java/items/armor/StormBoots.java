@@ -48,7 +48,7 @@ public final class StormBoots implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(28, 212, 228), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(28, 212, 228), colouredName(reforge)), "WISE_WITHER_BOOTS");
 	}
 
 	@Override

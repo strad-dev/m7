@@ -37,7 +37,7 @@ public final class NecronLeggings implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(231, 92, 60), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(231, 92, 60), colouredName(reforge)), "POWER_WITHER_LEGGINGS");
 	}
 
 	@Override

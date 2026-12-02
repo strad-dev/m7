@@ -33,7 +33,7 @@ public final class GravityTalisman implements Item {
 
 	@Override
 	public Rarity baseRarity() {
-		return Rarity.RARE;
+		return Rarity.UNCOMMON;
 	}
 
 	@Override

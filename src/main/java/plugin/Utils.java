@@ -308,7 +308,7 @@ public class Utils {
 		meta.setColor(color);
 		meta.setUnbreakable(true);
 		meta.displayName(Utils.nameComponent(name));
-		meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+		meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_DYE);
 		item.setItemMeta(meta);
 		item.addUnsafeEnchantment(Enchantment.PROTECTION, 5);
 		// No lore ID, so StatLore keeps lore line 0 blank and appends below it; that keeps Catalog.paletteKey's
@@ -324,7 +324,7 @@ public class Utils {
 		net.minecraft.world.item.ItemStack nms = CraftItemStack.asNMSCopy(item);
 		nms.set(DataComponents.CAN_BREAK, new AdventureModePredicate(List.of(BlockPredicate.Builder.block().build())));
 		// Empty predicate names no block, so the client shows "Can Break: Unknown". Hide it.
-		nms.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CAN_BREAK, true));
+		nms.set(DataComponents.TOOLTIP_DISPLAY, nms.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).withHidden(DataComponents.CAN_BREAK, true));
 		return CraftItemStack.asBukkitCopy(nms);
 	}
 
@@ -365,13 +365,13 @@ public class Utils {
 		net.minecraft.world.item.ItemStack nms = CraftItemStack.asNMSCopy(item);
 		nms.set(DataComponents.CAN_PLACE_ON, new AdventureModePredicate(List.of(BlockPredicate.Builder.block().build())));
 		// Empty predicate names no block, so the client shows "Can be placed on: Unknown". Hide it.
-		nms.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CAN_PLACE_ON, true));
+		nms.set(DataComponents.TOOLTIP_DISPLAY, nms.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).withHidden(DataComponents.CAN_PLACE_ON, true));
 		return CraftItemStack.asBukkitCopy(nms);
 	}
 
 	/**
-	 * {@link #placeOnAnythingInAdventure} + {@link #breakAnyBlockInAdventure} in one stamp. Must be one call: each
-	 * writes its own {@code TOOLTIP_DISPLAY}, so chaining clobbers the first and un-hides its "Unknown" line.
+	 * {@link #placeOnAnythingInAdventure} + {@link #breakAnyBlockInAdventure} in one stamp. Each helper adds to the
+	 * existing {@code TOOLTIP_DISPLAY} (the builders' hide flags live there too), so none clobbers another.
 	 * <p>
 	 * can_break is NOT for breaking (Superboom's interact is always cancelled). It makes the CLIENT report which
 	 * block was left-clicked: in the 26.2 client {@code MultiPlayerGameMode.startDestroyBlock} skips
@@ -385,7 +385,7 @@ public class Utils {
 		nms.set(DataComponents.CAN_PLACE_ON, new AdventureModePredicate(List.of(BlockPredicate.Builder.block().build())));
 		nms.set(DataComponents.CAN_BREAK, new AdventureModePredicate(List.of(BlockPredicate.Builder.block().build())));
 		// Hide both "Unknown" lines, and the attributes too or the break-speed modifier shows "-1024 Block Break Speed".
-		nms.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT
+		nms.set(DataComponents.TOOLTIP_DISPLAY, nms.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
 				.withHidden(DataComponents.CAN_PLACE_ON, true)
 				.withHidden(DataComponents.CAN_BREAK, true)
 				.withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true));

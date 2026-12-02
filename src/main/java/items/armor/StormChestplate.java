@@ -48,7 +48,7 @@ public final class StormChestplate implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(23, 147, 196), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(23, 147, 196), colouredName(reforge)), "WISE_WITHER_CHESTPLATE");
 	}
 
 	@Override

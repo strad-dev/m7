@@ -40,6 +40,10 @@ public final class ItemFactory {
 		return ClassKits.getCustomHead(name, identifier, texture, signature);
 	}
 
+	public static ItemStack withId(ItemStack it, String skyblockId) {
+		return nms.NBT.modify(it, nbt -> nbt.putString("id", skyblockId));
+	}
+
 	/** No lore ID, so {@code StatLore} leaves lore line 0 blank. */
 	public static ItemStack leather(Material material, Color colour, String name) {
 		return Utils.createLeatherArmor(material, colour, Utils.mmLegacy(name));

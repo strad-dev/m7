@@ -48,7 +48,7 @@ public final class StormLeggings implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(23, 168, 196), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(23, 168, 196), colouredName(reforge)), "WISE_WITHER_LEGGINGS");
 	}
 
 	@Override

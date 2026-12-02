@@ -48,7 +48,7 @@ commands:
   wardrobe:
     description: Switch between saved armour + pet sets
     usage: /wardrobe
-    aliases: [loadout]
+    aliases: [loadout, loadouts, wd]
   blessings:
     description: Show the blessings the damage formulas are using now
     usage: /blessings

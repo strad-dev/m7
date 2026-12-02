@@ -78,8 +78,9 @@ public final class SettingsMenu implements Listener {
 		List<String> fixLore = new ArrayList<>();
 		for(WatcherFix w : WatcherFix.values()) fixLore.add(option(w == WatcherFix.current(), colour(w), label(w)));
 		fixLore.add("");
-		fixLore.add("<gray>Second wave 3s after the Watcher returns");
-		fixLore.add("<gray>to the center, not at tick 420");
+		fixLore.add("<gray>Watcher continues spawning mobs 3s");
+		fixLore.add("<gray>after returning to the center,");
+		fixLore.add("<gray>rather than waiting until tick 420");
 		fixLore.add("");
 		fixLore.add(CYCLE_HINT);
 		inv.setItem(WATCHER_FIX_SLOT, button(Material.SMITHING_TABLE, "<gold>Fix Watcher Bug", fixLore));
@@ -105,13 +106,37 @@ public final class SettingsMenu implements Listener {
 		batLore.add(CYCLE_HINT);
 		inv.setItem(BAT_BUG_SLOT, button(Material.BAT_SPAWN_EGG, "<gold>Bat Bug", batLore));
 
-		inv.setItem(AUTOSTEP_SLOT, button(Material.RABBIT_FOOT, "<gold>Autostep Talisman",
-				talismanLore(plugin.Talismans.autostep(p), "<gray>Step height " + plugin.Talismans.STEP_HEIGHT + " <dark_gray>(vanilla 0.6)")));
-		inv.setItem(GRAVITY_SLOT, button(Material.HEAVY_CORE, "<gold>Gravity Talisman",
-				talismanLore(plugin.Talismans.gravity(p), "<gray>Gravity " + plugin.Talismans.GRAVITY + " <dark_gray>(vanilla 0.08)</dark_gray> at run start;",
-				"<gray>the item switches it mid-run")));
+		inv.setItem(AUTOSTEP_SLOT, autostepButton(plugin.Talismans.autostep(p)));
+		inv.setItem(GRAVITY_SLOT, gravityButton(plugin.Talismans.gravity(p)));
 
 		p.openInventory(inv);
+	}
+
+	public static ItemStack autostepButton(boolean autostep) {
+		List<String> autostepLore = new ArrayList<>();
+		autostepLore.add(option(!autostep, "<gray>", "Off"));
+		autostepLore.add(option(autostep, "<gold>", "On"));
+		autostepLore.add("");
+		autostepLore.add("<gray>Step height " + plugin.Talismans.STEP_HEIGHT + " <dark_gray>(vanilla 0.6)");
+		autostepLore.add("<gray>This setting only affects you!");
+		autostepLore.add("<light_purple>Experimental");
+		autostepLore.add("");
+		autostepLore.add(CYCLE_HINT);
+		return button(Material.RABBIT_FOOT, "<gold>Autostep Talisman", autostepLore);
+	}
+
+	public static ItemStack gravityButton(boolean gravity) {
+		List<String> gravityLore = new ArrayList<>();
+		gravityLore.add(option(!gravity, "<gray>", "Off"));
+		gravityLore.add(option(gravity, "<gold>", "On"));
+		gravityLore.add("");
+		gravityLore.add("<gray>Gravity " + plugin.Talismans.GRAVITY + " <dark_gray>(vanilla 0.08)</dark_gray>");
+		gravityLore.add("<gray>This setting only affects you!");
+		gravityLore.add("<gray>Use the Gravity Talisman to toggle this mid-run");
+		gravityLore.add("<light_purple>Experimental");
+		gravityLore.add("");
+		gravityLore.add(CYCLE_HINT);
+		return button(Material.HEAVY_CORE, "<gold>Gravity Talisman", gravityLore);
 	}
 
 	@EventHandler
@@ -126,19 +151,19 @@ public final class SettingsMenu implements Listener {
 		// so any of three values is one click away.
 		boolean back = e.isRightClick();
 		if(e.getRawSlot() == DIFFICULTY_SLOT) {
-			DungeonSettings.applyDifficulty(back ? Difficulty.toggleBack() : Difficulty.toggle());
+			DungeonSettings.applyDifficulty(back ? Difficulty.toggleBack() : Difficulty.toggle(), p);
 		} else if(e.getRawSlot() == MAYOR_SLOT) {
-			DungeonSettings.applyMayor(back ? Mayor.toggleBack() : Mayor.toggle());
+			DungeonSettings.applyMayor(back ? Mayor.toggleBack() : Mayor.toggle(), p);
 		} else if(e.getRawSlot() == WATCHER_FIX_SLOT) {
-			DungeonSettings.applyWatcherFix(back ? WatcherFix.toggleBack() : WatcherFix.toggle());
+			DungeonSettings.applyWatcherFix(back ? WatcherFix.toggleBack() : WatcherFix.toggle(), p);
 		} else if(e.getRawSlot() == BAD_BONZO_SLOT) {
-			DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle());
+			DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle(), p);
 		} else if(e.getRawSlot() == BAT_BUG_SLOT) {
-			DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle());
+			DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle(), p);
 		} else if(e.getRawSlot() == AUTOSTEP_SLOT) {
-			DungeonSettings.applyTalisman(p, true, !plugin.Talismans.autostep(p));
+			DungeonSettings.applyTalisman(p, true, !plugin.Talismans.autostep(p), false);
 		} else if(e.getRawSlot() == GRAVITY_SLOT) {
-			DungeonSettings.applyTalisman(p, false, !plugin.Talismans.gravity(p));
+			DungeonSettings.applyTalisman(p, false, !plugin.Talismans.gravity(p), false);
 		} else {
 			return;
 		}
@@ -151,19 +176,6 @@ public final class SettingsMenu implements Listener {
 	}
 
 	// ===== helpers =====
-	private static List<String> talismanLore(boolean on, String... effect) {
-		List<String> lore = new ArrayList<>();
-		lore.add(option(!on, "<gray>", "Off"));
-		lore.add(option(on, "<gold>", "On"));
-		lore.add("");
-		lore.addAll(List.of(effect));
-		lore.add("<gray>Only changes you, not the party");
-		lore.add("<light_purple>Experimental");
-		lore.add("");
-		lore.add("<yellow>Click to toggle");
-		return lore;
-	}
-
 	/** One option line: active value is bold and keeps its colour. */
 	private static String option(boolean selected, String colour, String displayName) {
 		return selected ? colour + "<bold>" + displayName : "<dark_gray>" + displayName;
@@ -209,28 +221,28 @@ public final class SettingsMenu implements Listener {
 		};
 	}
 
-	private static String label(BatBug b) {
+	static String label(BatBug b) {
 		return switch(b) {
 			case OFF -> "Off";
 			case ON -> "On";
 		};
 	}
 
-	private static String label(BadBonzo b) {
+	static String label(BadBonzo b) {
 		return switch(b) {
 			case OFF -> "Off";
 			case ON -> "On";
 		};
 	}
 
-	private static String label(WatcherFix w) {
+	static String label(WatcherFix w) {
 		return switch(w) {
 			case OFF -> "Off";
 			case ON -> "On";
 		};
 	}
 
-	private static String label(Mayor m) {
+	static String label(Mayor m) {
 		return switch(m) {
 			case JERRY_PAUL -> "Jerry-Paul";
 			case PAUL -> "Paul";

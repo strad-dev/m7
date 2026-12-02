@@ -168,6 +168,7 @@ public final class M7 extends JavaPlugin {
 			forceOwnLabel("class");
 			forceOwnLabel("m7loadout");
 			forceOwnLabel("wardrobe");
+			forceOwnLabel("dungeonsettings");
 		});
 	}
 

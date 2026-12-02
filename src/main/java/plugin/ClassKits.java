@@ -149,6 +149,7 @@ public class ClassKits {
 		assert meta != null;
 		meta.displayName(Utils.mm(displayName));
 		meta.setPlayerProfile(profile);
+		meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_DYE);
 		helmet.setItemMeta(meta);
 		helmet.addUnsafeEnchantment(Enchantment.PROTECTION, 5);
 		return damage.StatLore.apply(helmet);
@@ -194,7 +195,7 @@ public class ClassKits {
         List<Component> lore = new ArrayList<>();
         lore.add(Utils.mm(id));
         meta.lore(lore);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_DYE);
         item.setItemMeta(meta);
 
         return damage.StatLore.apply(NBT.modify(item, nbtConsumer));

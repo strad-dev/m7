@@ -37,7 +37,7 @@ public final class NecronBoots implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(231, 110, 60), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(231, 110, 60), colouredName(reforge)), "POWER_WITHER_BOOTS");
 	}
 
 	@Override

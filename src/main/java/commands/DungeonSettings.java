@@ -128,17 +128,12 @@ public class DungeonSettings implements CommandExecutor {
 			// No value: step to next mode, like the old bare /toggledungeondifficulty.
 			next = Difficulty.toggle();
 		}
-		applyDifficulty(next);
+		applyDifficulty(next, sender);
 	}
 
-	/**
-	 * Announce a new difficulty. Split out because {@link SettingsMenu} sets the same global from a click and must
-	 * announce it the same way: a silent server-wide change scores someone else's run under a mode they never chose.
-	 */
-	static void applyDifficulty(Difficulty next) {
-		Bukkit.broadcast(Utils.msg("<gold><bold>DUNGEON DIFFICULTY<reset><gray> is now <yellow><value>",
-				Placeholder.unparsed("value", next.displayName())));
-		Bukkit.broadcast(Utils.msg("<gray><desc>", Placeholder.parsed("desc", describe(next))));
+	/** Server-wide settings tell the whole server, led by who changed it ({@code by}; null = console). */
+	static void applyDifficulty(Difficulty next, CommandSender by) {
+		announce(by, "Difficulty", next.displayName());
 	}
 
 	private static void mayor(CommandSender sender, String[] args) {
@@ -153,17 +148,11 @@ public class DungeonSettings implements CommandExecutor {
 		} else {
 			next = Mayor.toggle();
 		}
-		applyMayor(next);
+		applyMayor(next, sender);
 	}
 
-	/** Announce a new mayor. Same split and reason as {@link #applyDifficulty}. */
-	static void applyMayor(Mayor next) {
-		Bukkit.broadcast(Utils.msg("<gold><bold>MAYOR<reset><gray> is now <yellow><value>",
-				Placeholder.unparsed("value", next.id())));
-		// HP is latched at spawn, so a mid-session change leaves mobs already on the floor alone.
-		if(instructions.bosses.WitherActions.isPracticeMode()) {
-			Bukkit.broadcast(Utils.msg("<dark_gray>Mob health is set when a mob spawns, so this only affects what spawns from now on."));
-		}
+	static void applyMayor(Mayor next, CommandSender by) {
+		announce(by, "Mayor", SettingsMenu.label(next));
 	}
 
 	private static void watcherFix(CommandSender sender, String[] args) {
@@ -178,14 +167,11 @@ public class DungeonSettings implements CommandExecutor {
 		} else {
 			next = WatcherFix.toggle();
 		}
-		applyWatcherFix(next);
+		applyWatcherFix(next, sender);
 	}
 
-	/** Announce Fix Watcher Bug on/off. Same split and reason as {@link #applyDifficulty}. */
-	static void applyWatcherFix(WatcherFix next) {
-		Bukkit.broadcast(Utils.msg("<gold><bold>FIX WATCHER BUG<reset><gray> is now <yellow><value>",
-				Placeholder.unparsed("value", next.id())));
-		Bukkit.broadcast(Utils.msg("<gray><desc>", Placeholder.unparsed("desc", describe(next))));
+	static void applyWatcherFix(WatcherFix next, CommandSender by) {
+		announce(by, "Fix Watcher Bug", SettingsMenu.label(next));
 	}
 
 	private static void badBonzo(CommandSender sender, String[] args) {
@@ -200,14 +186,11 @@ public class DungeonSettings implements CommandExecutor {
 		} else {
 			next = BadBonzo.toggle();
 		}
-		applyBadBonzo(next);
+		applyBadBonzo(next, sender);
 	}
 
-	/** Announce Bad Bonzo on/off. Same split and reason as {@link #applyDifficulty}. */
-	static void applyBadBonzo(BadBonzo next) {
-		Bukkit.broadcast(Utils.msg("<gold><bold>BAD BONZO<reset><gray> is now <yellow><value>",
-				Placeholder.unparsed("value", next.id())));
-		Bukkit.broadcast(Utils.msg("<gray><desc>", Placeholder.unparsed("desc", describe(next))));
+	static void applyBadBonzo(BadBonzo next, CommandSender by) {
+		announce(by, "Bad Bonzo", SettingsMenu.label(next));
 	}
 
 	private static void talisman(CommandSender sender, String[] args, boolean autostep) {
@@ -227,14 +210,23 @@ public class DungeonSettings implements CommandExecutor {
 				}
 			}
 		}
-		applyTalisman(p, autostep, next);
+		applyTalisman(p, autostep, next, !(args.length >= 3 && args[2].equalsIgnoreCase("quiet")));
 	}
 
 	static void applyTalisman(Player p, boolean autostep, boolean on) {
+		applyTalisman(p, autostep, on, true);
+	}
+
+	static void applyTalisman(Player p, boolean autostep, boolean on, boolean announce) {
 		if(autostep) plugin.Talismans.setAutostep(p, on);
 		else plugin.Talismans.setGravity(p, on);
-		p.sendMessage(Utils.msg("<yellow>" + (autostep ? "Autostep" : "Gravity") + " Talisman: <white>" + onOff(on)
-				+ " <dark_gray>(only you)"));
+		if(announce) p.sendMessage(Utils.msg("<gray>" + (autostep ? "Autostep" : "Gravity") + " Talisman <white>" + (on ? "On" : "Off")));
+	}
+
+	private static void announce(CommandSender by, String label, String value) {
+		Bukkit.broadcast(Utils.msg(by instanceof Player p
+				? "<white>" + p.getName() + " <gray>set " + label + " to <white>" + value
+				: "<gray>" + label + " <white>" + value));
 	}
 
 	private static String onOff(boolean on) {
@@ -253,14 +245,11 @@ public class DungeonSettings implements CommandExecutor {
 		} else {
 			next = BatBug.toggle();
 		}
-		applyBatBug(next);
+		applyBatBug(next, sender);
 	}
 
-	/** Announce Bat Bug on/off. Same split and reason as {@link #applyDifficulty}. */
-	static void applyBatBug(BatBug next) {
-		Bukkit.broadcast(Utils.msg("<gold><bold>BAT BUG<reset><gray> is now <yellow><value>",
-				Placeholder.unparsed("value", next.id())));
-		Bukkit.broadcast(Utils.msg("<gray><desc>", Placeholder.unparsed("desc", describe(next))));
+	static void applyBatBug(BatBug next, CommandSender by) {
+		announce(by, "Bat Bug", SettingsMenu.label(next));
 	}
 
 	/** One line on what a value means. MiniMessage: inserted as a parsed placeholder. */

@@ -40,7 +40,7 @@ public final class ThermodynamicLeggings implements Wearable {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.leather(material(), Color.fromRGB(255, 112, 10), colouredName(reforge));
+		return ItemFactory.withId(ItemFactory.leather(material(), Color.fromRGB(255, 112, 10), colouredName(reforge)), "THERMODYNAMIC_LEGGINGS");
 	}
 
 	@Override

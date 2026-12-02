@@ -100,6 +100,13 @@ public final class Catalog {
 		return out;
 	}
 
+	private static Map<String, String> talismanStates(java.util.function.Function<Boolean, ItemStack> button) {
+		Map<String, String> out = new LinkedHashMap<>();
+		out.put("on", ItemSerial.toB64(button.apply(true)));
+		out.put("off", ItemSerial.toB64(button.apply(false)));
+		return out;
+	}
+
 	public static void export() {
 		try {
 			CatalogFile f = new CatalogFile();
@@ -114,6 +121,9 @@ public final class Catalog {
 			f.petSlots = new ArrayList<>(pets.PetMenu.petSlots());
 			f.defaultPet = pets.Pets.DEFAULT_PET.name();
 			f.autopet = autopetTriggers();
+			f.talismans = new LinkedHashMap<>();
+			f.talismans.put("autostep", talismanStates(commands.SettingsMenu::autostepButton));
+			f.talismans.put("gravity", talismanStates(commands.SettingsMenu::gravityButton));
 			f.wardrobe = new ArrayList<>();
 			for (org.bukkit.inventory.EquipmentSlot slot : WARDROBE_SLOTS) {
 				List<String> options = new ArrayList<>();
@@ -382,6 +392,7 @@ public final class Catalog {
 		/** Autopet triggers in menu order. */
 		public List<PetTrigger> autopet = new ArrayList<>();
 		public List<List<String>> wardrobe = new ArrayList<>();
+		public Map<String, Map<String, String>> talismans = new LinkedHashMap<>();
 
 		/** As much of a trigger as a button needs. */
 		public static class PetTrigger {
