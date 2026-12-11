@@ -224,16 +224,16 @@ public final class Catalog {
 			// Row 1: the core damage kit.
 			"Heroic Hyperion",
 			"Withered Hyperion",
-			"Precise Terminator",
+			"Precise ⚚ Terminator",
 			"Withered Dark Claymore",
 			"Warped Aspect of the Void",
 			"Dungeonbreaker",
-			"Heroic Bonzo Staff",
+			"Heroic ⚚ Bonzo Staff",
 			"Infinityboom TNT",
 			"Infinileap",
 			// Row 2: situational weapons and the pearls.
-			"Heroic Ice Spray Wand",
-			"Precise Last Breath",
+			"Heroic ⚚ Ice Spray Wand",
+			"Precise ⚚ Last Breath",
 			"Withered Ragnarοck Axe",   // Greek omicron, matching ClassKits - see the note above
 			"Suspicious Axe of the Shredded",
 			"Withered Flaming Flay",
@@ -245,8 +245,8 @@ public final class Catalog {
 			"Gyrokinetic Wand",
 			"Tactical Insertion",
 			"Pitchin' Rod of the Sea",
-			"Ancient Spirit Mask",
-			"Ancient Bonzo's Mask",
+			"Ancient ⚚ Spirit Mask",
+			"Ancient ⚚ Bonzo's Mask",
 			"Ancient Diamond Necron Head",
 			"Ancient Necron's Chestplate",
 			"Ancient Necron's Leggings",
@@ -269,7 +269,7 @@ public final class Catalog {
 			"Renowned Thermodynamic Chestplate",
 			"Renowned Thermodynamic Leggings",
 			"Renowned Thermodynamic Boots",
-			"Heroic Spirit Sceptre",
+			"Heroic ⚚ Spirit Sceptre",
 			"Precise Death Bow",
 			"Gravity Talisman");
 

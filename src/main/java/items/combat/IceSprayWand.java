@@ -34,7 +34,7 @@ public final class IceSprayWand implements Weapon, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "Ice Spray Wand";
+		return "⚚ Ice Spray Wand";
 	}
 
 	@Override

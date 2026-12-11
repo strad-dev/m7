@@ -9,10 +9,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ScaleTest {
 
 	@Test
-	@DisplayName("dungeon scaling is the reverted (pre-Medallion-nerf) 6.66 / 1.81")
+	@DisplayName("dungeon scaling is the Medallion-nerfed 6.65 / 1.80")
 	void dungeonScaling() {
-		assertEquals(6.66, Scale.SB_CATA_MULT);
-		assertEquals(1.81, Scale.SB_STAR_MULT);
+		assertEquals(6.65, Scale.SB_CATA_MULT);
+		assertEquals(1.80, Scale.SB_STAR_MULT);
 	}
 
 	@Test

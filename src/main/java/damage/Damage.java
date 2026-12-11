@@ -216,7 +216,7 @@ public final class Damage {
 
 	/**
 	 * Right-click ability: no Strength, no Crit Damage. Intended as an option, not a damage strategy. Base takes the
-	 * Catacombs bonus ({@link Scale#SB_CATA_MULT}) like item stats; skipping it made every ability 6.66x too weak.
+	 * Catacombs bonus ({@link Scale#SB_CATA_MULT}) like item stats; skipping it made every ability 6.65x too weak.
 	 */
 	public static double ability(Player p, LivingEntity target, ItemStack weapon) {
 		ItemDef def = Items.of(weapon);

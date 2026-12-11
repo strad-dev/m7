@@ -9,16 +9,19 @@ import java.util.Map;
  * <p>
  * Everything derives from ONE input, the accessory list; §1.12 says hardcoding MP or tunings loses that.
  * <p>
- * Not dungeon items, so no x6.66 or x1.81.
+ * Not dungeon items, so no x6.65 or x1.80.
  */
 public final class Powers {
 	private Powers() {}
 
 	/** Accessory bag MP OUTSIDE a dungeon, including one copy of each dungeon accessory below. The maximum. */
-	private static final double OVERWORLD_ACCESSORY_MP = 2206;
+	private static final double OVERWORLD_ACCESSORY_MP = 2304;
 
 	/** Enriched non-dungeon accessories. Each enrichment is +1 tuning point, never a stat. */
-	private static final int OVERWORLD_ENRICHMENTS = 61;
+	private static final int OVERWORLD_ENRICHMENTS = 69;
+
+	/** Liquid Tuning: flat tuning points, separate from MP. */
+	private static final int LIQUID_TUNING = 8;
 
 	/**
 	 * Dungeon accessories and their MP, the standard per-rarity values (Mythic 22, Legendary 16, Epic 12). "Double
@@ -46,7 +49,7 @@ public final class Powers {
 		return OVERWORLD_ACCESSORY_MP + bonus;
 	}
 
-	/** Legendary and up can be enriched: the 61 plus the Legendary+ dungeon accessories. */
+	/** Legendary and up can be enriched: the 69 plus the Legendary+ dungeon accessories, 76 in all. */
 	public static int enrichments() {
 		int n = OVERWORLD_ENRICHMENTS;
 		for(double mp : DUNGEON_ACCESSORIES.values()) if(mp >= 16) n++;
@@ -90,9 +93,9 @@ public final class Powers {
 		return path == DamagePath.ABILITY ? Power.BIZARRE : Power.SILKY;
 	}
 
-	/** DERIVED: {@code floor(MP/10) + 13 + enrichments}, +13 from an attribute. */
+	/** DERIVED: {@code floor(MP/10) + 13 + enrichments + 8}, +13 from an attribute, +8 from Liquid Tuning. */
 	public static int tuningPoints(double magicalPower) {
-		return (int) Math.floor(magicalPower / 10.0) + 13 + enrichments();
+		return (int) Math.floor(magicalPower / 10.0) + 13 + enrichments() + LIQUID_TUNING;
 	}
 
 	/** All points on Crit Damage, 1 point = +1. Flat, not dungeon-scaled. */

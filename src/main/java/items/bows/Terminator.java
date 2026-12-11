@@ -45,7 +45,7 @@ public final class Terminator implements Bow, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "Terminator";
+		return "⚚ Terminator";
 	}
 
 	@Override
@@ -60,7 +60,7 @@ public final class Terminator implements Bow, AbilityItem {
 
 	@Override
 	public ItemStack build(ReforgeId reforge) {
-		return ItemFactory.item(material(), colouredName(reforge), loreId(), "TERMINATOR");
+		return ItemFactory.item(material(), colouredName(reforge), loreId(), "STARRED_TERMINATOR");
 	}
 
 	@Override
@@ -202,8 +202,8 @@ public final class Terminator implements Bow, AbilityItem {
 		}, 1);
 
 		Vector baseDirection = eye.getDirection().normalize();
-		Vector leftDirection = baseDirection.clone().rotateAroundY(Math.toRadians(-5));
-		Vector rightDirection = baseDirection.clone().rotateAroundY(Math.toRadians(5));
+		Vector leftDirection = baseDirection.clone().rotateAroundY(Math.toRadians(-4.5));
+		Vector rightDirection = baseDirection.clone().rotateAroundY(Math.toRadians(4.5));
 
 		// vanilla: eyeY - 0.1
 		Location l = eye.add(0, -0.1, 0);

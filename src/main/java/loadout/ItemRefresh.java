@@ -38,12 +38,19 @@ public final class ItemRefresh {
 	 * Permanent: someone who hasn't opened the editor since the rename is still out there, so <b>don't prune</b>.
 	 * Add a line on every rename, here AND in the network plugin's copy.
 	 */
-	private static final Map<String, String> RENAMED = Map.of(
-			"Withered Golem Sword", "Suspicious Golem Sword",
-			"Withered Axe of the Shredded", "Suspicious Axe of the Shredded",
-			"Withered Ragnarok Axe", "Withered Ragnarοck Axe",
-			"Withered Ragnarock Axe", "Withered Ragnarοck Axe",   // plain ASCII o -> the Greek omicron (U+03BF) it now uses
-			"Bonzo Staff", "Heroic Bonzo Staff");
+	private static final Map<String, String> RENAMED = Map.ofEntries(
+			Map.entry("Withered Golem Sword", "Suspicious Golem Sword"),
+			Map.entry("Withered Axe of the Shredded", "Suspicious Axe of the Shredded"),
+			Map.entry("Withered Ragnarok Axe", "Withered Ragnarοck Axe"),
+			Map.entry("Withered Ragnarock Axe", "Withered Ragnarοck Axe"),   // plain ASCII o -> the Greek omicron (U+03BF) it now uses
+			Map.entry("Bonzo Staff", "Heroic ⚚ Bonzo Staff"),
+			Map.entry("Heroic Bonzo Staff", "Heroic ⚚ Bonzo Staff"),
+			Map.entry("Precise Terminator", "Precise ⚚ Terminator"),
+			Map.entry("Precise Last Breath", "Precise ⚚ Last Breath"),
+			Map.entry("Heroic Ice Spray Wand", "Heroic ⚚ Ice Spray Wand"),
+			Map.entry("Heroic Spirit Sceptre", "Heroic ⚚ Spirit Sceptre"),
+			Map.entry("Ancient Spirit Mask", "Ancient ⚚ Spirit Mask"),
+			Map.entry("Ancient Bonzo's Mask", "Ancient ⚚ Bonzo's Mask"));
 
 	/**
 	 * Display names of deleted items to CLEAR from saved loadouts, leaving the slot empty.

@@ -167,7 +167,7 @@ public class CustomItems implements Listener {
 		Cooldowns.start(p, MELEE_KEY, ItemUtils.isThermoSet(p) ? 4 : 5);
 
 		// Only a melee weapon swings. Anything else (bow, held head, vanilla stack) lands a PUNCH: melee formula,
-		// held item contributes nothing. Before, a Precise Terminator punch folded in its 310 Damage, Strength and
+		// held item contributes nothing. Before, a Precise Terminator punch folded in its 320 Damage, Strength and
 		// 250 Crit Damage.
 		Item item = ItemRegistry.of(held);
 		if(item instanceof Weapon weapon && weapon.swingsMelee()) {

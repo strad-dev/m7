@@ -38,10 +38,10 @@ public final class CheatDeath {
 	public enum Saver {
 		/** Bonzo's Mask, worn: 180s cooldown, 3s immune. */
 		BONZO("Bonzo", 3600, 60, "<blue>",
-				"<green>Your <blue>Bonzo's Mask</blue> saved your life!"),
+				"<green>Your <blue>⚚ Bonzo's Mask</blue> saved your life!"),
 		/** Spirit Mask, worn: 30s cooldown, 3s immune. */
 		SPIRIT("Spirit", 600, 60, "<dark_purple>",
-				"<gold>Second Wind Activated<green>!  Your Spirit Mask saved your life!"),
+				"<gold>Second Wind Activated<green>!  Your ⚚ Spirit Mask saved your life!"),
 		/** Phoenix pet, assumed out: 60s cooldown, immune for the death tick only, no item so no durability bar. */
 		PHOENIX("Phoenix", 1200, 1, "<gold>",
 				"<yellow>Your <red>Phoenix Pet</red> saved you from certain death!");

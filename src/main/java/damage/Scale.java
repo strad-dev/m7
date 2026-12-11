@@ -17,7 +17,7 @@ public final class Scale {
 	 * Catacombs scaling for the four core stats on a DUNGEON item (§1.0.1), stars and cata level together, so
 	 * authored terms are plain unscaled values.
 	 * <p>
-	 * 6.66: Hypixel reverted the General's Medallion nerf (6.65 / 1.80), putting this and {@link #SB_STAR_MULT} back
+	 * 6.65: the General's Medallion nerf is back after a revert (6.66 / 1.81), moving this and {@link #SB_STAR_MULT}
 	 * together. Both measured, not derived; if the medallion moves they move.
 	 * <p>
 	 * Also applies to an ABILITY'S BASE DAMAGE (§7); the wiki lists the base as "increased by Catacombs Stat Bonus".
@@ -29,13 +29,13 @@ public final class Scale {
 	 * Int 17,695.39  AbilityDamage 134    ->  8,416,350.1  = 66,500 x 126.562
 	 * Int 23,403.71  AbilityDamage 220    -> 15,153,727.7  = 66,500 x 227.876
 	 * </pre>
-	 * The base used to skip this, understating EVERY ability ~6.66x: Wither Impact read ~65M on a 300M Wither Miner
+	 * The base used to skip this, understating EVERY ability ~6.65x: Wither Impact read ~65M on a 300M Wither Miner
 	 * where a real M7 Mage does hundreds of millions. Applied only in {@link Damage#abilityBase}.
 	 */
-	public static final double SB_CATA_MULT = 6.66;
+	public static final double SB_CATA_MULT = 6.65;
 
-	/** Stars-only scaling for non-core dungeon stats (§1.0.2), e.g. Ability Damage. 1.80 during the nerf. */
-	public static final double SB_STAR_MULT = 1.81;
+	/** Stars-only scaling for non-core dungeon stats (§1.0.2), e.g. Ability Damage. 1.81 while the nerf was reverted. */
+	public static final double SB_STAR_MULT = 1.80;
 
 	/** Boss / mini-boss flat x0.1 on top of defense (§5). Without it the chain is 10x too fast. */
 	public static final double BOSS_RESISTANCE = 0.10;
