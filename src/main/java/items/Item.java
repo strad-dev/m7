@@ -88,7 +88,12 @@ public interface Item {
 	/** PLAIN name at a reforge: the {@code damage/Items} key and {@code paletteKey} component. */
 	default String displayName(ReforgeId reforge) {
 		String prefix = reforge == null ? "" : reforge.displayName();
-		return prefix.isEmpty() ? baseName() : prefix + " " + baseName();
+		String name = prefix.isEmpty() ? baseName() : prefix + " " + baseName();
+		return fragged() ? "⚚ " + name : name;
+	}
+
+	default boolean fragged() {
+		return false;
 	}
 
 	default String displayName() {

@@ -47,7 +47,7 @@ public final class GravityTalisman implements Item {
 		ItemMeta m = it.getItemMeta();
 		if(m == null) return it;
 		List<Component> lore = m.lore() == null ? new ArrayList<>() : new ArrayList<>(m.lore());
-		for(String line : List.of("",
+		for(String line : List.of(
 				"<gray>Right-click it in your hand, or in",
 				"<gray>your inventory, to switch your gravity",
 				"<gray>between <green>" + Talismans.GRAVITY + "</green> and vanilla <green>0.08</green>.",
@@ -56,8 +56,6 @@ public final class GravityTalisman implements Item {
 				"<gray>Talisman dungeon setting.",
 				"",
 				stateLine(false),
-				"",
-				"<light_purple>Experimental",
 				"",
 				"<" + effectiveRarity().colour() + "><bold>" + effectiveRarity().display() + " ACCESSORY")) {
 			lore.add(Utils.mm(line));

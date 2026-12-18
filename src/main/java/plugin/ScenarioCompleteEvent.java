@@ -19,9 +19,10 @@ public class ScenarioCompleteEvent extends Event {
 	/**
 	 * @param ticks from the countdown's end to the ending, null if it never started
 	 * @param reason why it failed, null on success
+	 * @param chimeraBows {@code ChimeraBows} was on; the network records no time for it
 	 */
 	public record Result(String scenario, List<String> requirements, boolean success, String reason, Integer ticks,
-	                     String difficulty, List<Member> players) {}
+	                     String difficulty, List<Member> players, boolean chimeraBows) {}
 
 	public record Member(String uuid, String name) {}
 

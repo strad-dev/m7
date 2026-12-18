@@ -32,7 +32,7 @@ public final class Goldor extends WitherLord {
 	private static final double WP_BX = 100.5, WP_BZ = 132.5;
 	private static final double WP_CX = 8.5,   WP_CZ = 132.5;
 	private static final double WP_DX = 8.5,   WP_DZ = 40.5;
-	private static final double PATROL_SPEED = 0.1;
+	private static final double PATROL_SPEED = 0.08;
 
 	// Core approach. Y descends to 116 independently of horizontal motion.
 	private static final double CORE_TARGET_X = 54.5, CORE_TARGET_Z = 40.5;
@@ -697,7 +697,7 @@ public final class Goldor extends WitherLord {
 
 	/**
 	 * Single forward steps only, and S4 is the last: a lap back into S1 never makes S1-S3 safe again. Between
-	 * corridors reads -1 and is ignored; at 0.1/tick he can't skip one.
+	 * corridors reads -1 and is ignored; at 0.08/tick he can't skip one.
 	 */
 	private void trackBossSection() {
 		if(boss == null || !boss.isValid()) return;

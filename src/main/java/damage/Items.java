@@ -59,7 +59,7 @@ public final class Items {
 
 		// ============================== §1.2 Terminator - Precise ==============================
 		// SHORTBOW: never drawn, every shot a full-damage crit.
-		register(ItemDef.of("Precise ⚚ Terminator", ItemCategory.RANGED)
+		register(ItemDef.of("⚚ Precise Terminator", ItemCategory.RANGED)
 				.loreId("skyblock/combat/terminator").rarity(Rarity.LEGENDARY)
 				.base(Stat.DAMAGE, 320)
 				.base(Stat.STRENGTH, 55)
@@ -83,7 +83,7 @@ public final class Items {
 
 		// ============================== §1.4 Last Breath - Precise ==============================
 		// DRAWN bow: damage scales by charge fraction, partial draw loses the crit term (§1.4). Handled in Damage's bow path.
-		register(ItemDef.of("Precise ⚚ Last Breath", ItemCategory.RANGED)
+		register(ItemDef.of("⚚ Precise Last Breath", ItemCategory.RANGED)
 				.loreId("skyblock/combat/last_breath").rarity(Rarity.LEGENDARY)
 				.base(Stat.DAMAGE, 210)
 				.base(Stat.STRENGTH, 190)
@@ -94,7 +94,7 @@ public final class Items {
 
 		// ============================== §1.5 Ice Spray Wand - Heroic ==============================
 		// NO Art of War: §1.5's Strength is 30 potato + 40 reforge.
-		register(ItemDef.of("Heroic ⚚ Ice Spray Wand", ItemCategory.SWORD)
+		register(ItemDef.of("⚚ Heroic Ice Spray Wand", ItemCategory.SWORD)
 				.loreId("skyblock/combat/ice_spray").rarity(Rarity.EPIC)
 				.base(Stat.DAMAGE, 108).cataLevel(Stat.DAMAGE, 54)
 				.base(Stat.INTELLIGENCE, 267).cataLevel(Stat.INTELLIGENCE, 133.5)
@@ -144,7 +144,7 @@ public final class Items {
 
 		// ============================== §1.9 The five deferred weapons ==============================
 		// Base stats from the wiki, reforges by the owner, at RECOMBED rarity. No gems; books/stars still unassigned.
-		register(ItemDef.of("Heroic ⚚ Bonzo Staff", ItemCategory.SWORD)
+		register(ItemDef.of("⚚ Heroic Bonzo Staff", ItemCategory.SWORD)
 				.loreId("skyblock/combat/bonzo").rarity(Rarity.RARE)
 				.base(Stat.DAMAGE, 160)
 				.base(Stat.INTELLIGENCE, 250)
@@ -183,7 +183,7 @@ public final class Items {
 		// STARRED (Thorn Fragment) build, per id STARRED_BAT_WAND: 190/330 not 180/300, Guided Bat from 2,250 not
 		// 2,000. Dungeon item, one SAPPHIRE slot, Chimera like every sword (§7). Catacombs Level Bonus unauthored:
 		// the wiki has no figure and a guessed cataLevel term can't be checked.
-		register(ItemDef.of("Heroic ⚚ Spirit Sceptre", ItemCategory.SWORD)
+		register(ItemDef.of("⚚ Heroic Spirit Sceptre", ItemCategory.SWORD)
 				.loreId("skyblock/combat/spirit_sceptre").rarity(Rarity.LEGENDARY)
 				.base(Stat.DAMAGE, 190)
 				.base(Stat.INTELLIGENCE, 330)
@@ -241,13 +241,13 @@ public final class Items {
 		register(altStorm("Necrotic Storm's Boots", ReforgeId.NECROTIC).build());
 
 		// Hotbar heads. Ancient is rarity-keyed: Mythic Spirit Mask 35/50/25, Epic Bonzo's Mask 18/50/16.
-		register(ItemDef.of("Ancient ⚚ Spirit Mask", ItemCategory.ARMOR)
+		register(ItemDef.of("⚚ Ancient Spirit Mask", ItemCategory.ARMOR)
 				.rarity(Rarity.LEGENDARY)
 				.base(Stat.INTELLIGENCE, 25)
 				.with(Upgrade.BIG_BRAIN)
 				.reforge(ReforgeId.ANCIENT)
 				.build());
-		register(ItemDef.of("Ancient ⚚ Bonzo's Mask", ItemCategory.ARMOR)
+		register(ItemDef.of("⚚ Ancient Bonzo's Mask", ItemCategory.ARMOR)
 				.rarity(Rarity.RARE)
 				.base(Stat.INTELLIGENCE, 150)
 				.with(Upgrade.BIG_BRAIN)

@@ -43,14 +43,21 @@ public final class ItemRefresh {
 			Map.entry("Withered Axe of the Shredded", "Suspicious Axe of the Shredded"),
 			Map.entry("Withered Ragnarok Axe", "Withered Ragnarοck Axe"),
 			Map.entry("Withered Ragnarock Axe", "Withered Ragnarοck Axe"),   // plain ASCII o -> the Greek omicron (U+03BF) it now uses
-			Map.entry("Bonzo Staff", "Heroic ⚚ Bonzo Staff"),
-			Map.entry("Heroic Bonzo Staff", "Heroic ⚚ Bonzo Staff"),
-			Map.entry("Precise Terminator", "Precise ⚚ Terminator"),
-			Map.entry("Precise Last Breath", "Precise ⚚ Last Breath"),
-			Map.entry("Heroic Ice Spray Wand", "Heroic ⚚ Ice Spray Wand"),
-			Map.entry("Heroic Spirit Sceptre", "Heroic ⚚ Spirit Sceptre"),
-			Map.entry("Ancient Spirit Mask", "Ancient ⚚ Spirit Mask"),
-			Map.entry("Ancient Bonzo's Mask", "Ancient ⚚ Bonzo's Mask"));
+			Map.entry("Bonzo Staff", "⚚ Heroic Bonzo Staff"),
+			Map.entry("Heroic Bonzo Staff", "⚚ Heroic Bonzo Staff"),
+			Map.entry("Precise Terminator", "⚚ Precise Terminator"),
+			Map.entry("Precise Last Breath", "⚚ Precise Last Breath"),
+			Map.entry("Heroic Ice Spray Wand", "⚚ Heroic Ice Spray Wand"),
+			Map.entry("Heroic Spirit Sceptre", "⚚ Heroic Spirit Sceptre"),
+			Map.entry("Ancient Spirit Mask", "⚚ Ancient Spirit Mask"),
+			Map.entry("Ancient Bonzo's Mask", "⚚ Ancient Bonzo's Mask"),
+			Map.entry("Heroic ⚚ Bonzo Staff", "⚚ Heroic Bonzo Staff"),
+			Map.entry("Precise ⚚ Terminator", "⚚ Precise Terminator"),
+			Map.entry("Precise ⚚ Last Breath", "⚚ Precise Last Breath"),
+			Map.entry("Heroic ⚚ Ice Spray Wand", "⚚ Heroic Ice Spray Wand"),
+			Map.entry("Heroic ⚚ Spirit Sceptre", "⚚ Heroic Spirit Sceptre"),
+			Map.entry("Ancient ⚚ Spirit Mask", "⚚ Ancient Spirit Mask"),
+			Map.entry("Ancient ⚚ Bonzo's Mask", "⚚ Ancient Bonzo's Mask"));
 
 	/**
 	 * Display names of deleted items to CLEAR from saved loadouts, leaving the slot empty.

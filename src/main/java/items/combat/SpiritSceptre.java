@@ -39,7 +39,12 @@ public final class SpiritSceptre implements Weapon, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "⚚ Spirit Sceptre";
+		return "Spirit Sceptre";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

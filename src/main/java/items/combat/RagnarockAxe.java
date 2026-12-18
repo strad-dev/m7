@@ -2,12 +2,17 @@ package items.combat;
 
 import damage.Rarity;
 import damage.ReforgeId;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import items.*;
 import net.minecraft.server.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import plugin.Utils;
 
@@ -87,61 +92,77 @@ public final class RagnarockAxe implements Weapon, AbilityItem {
 	// cast's removal no-ops.
 	private static final Map<UUID, Integer> ragBuffExpiry = new ConcurrentHashMap<>();
 
-	// Tick the in-flight cast started, per player. ragWindup polls the main hand every tick and drops the cast
-	// once the axe leaves it. Also the chain's identity: a re-cast overwrites it, so an older chain stops.
+	// Tick the in-flight cast started, per player. Also the chain's identity: a re-cast overwrites it, so an older
+	// chain stops; swapOff removes it.
 	private static final Map<UUID, Integer> ragCastStart = new ConcurrentHashMap<>();
 
-	/** See {@link #ragWindup}. */
+	/** Lever clicks at +0/+20/+40, buff at +60. The axe leaving the main hand ({@link SwapOff}) drops the cast. */
 	public static void rag(Player p) {
 		Utils.playLocalSound(p, Sound.BLOCK_LEVER_CLICK, 1.0F, 2.0F);
-		ragCastStart.put(p.getUniqueId(), MinecraftServer.currentTick);
-		ragWindup(p, MinecraftServer.currentTick, 0);
+		int castStart = MinecraftServer.currentTick;
+		ragCastStart.put(p.getUniqueId(), castStart);
+		for(int click = 20; click < WINDUP_TICKS; click += 20) {
+			Utils.scheduleTask(() -> {
+				if(live(p, castStart)) Utils.playLocalSound(p, Sound.BLOCK_LEVER_CLICK, 1.0F, 2.0F);
+			}, click);
+		}
+		Utils.scheduleTask(() -> applyBuff(p, castStart), WINDUP_TICKS);
 	}
 
-	/**
-	 * One tick of the wind-up: lever clicks at +20/+40, buff at +60. Re-checks EVERY tick that the axe is still in
-	 * the main hand, so swapping mid-wind-up can't land the buff. No cooldown refund.
-	 */
-	private static void ragWindup(Player p, int castStart, int elapsed) {
-		Utils.scheduleTask(() -> {
-			UUID uid = p.getUniqueId();
-			// Superseded, cancelled or reset: this chain is dead.
+	/** Superseded, cancelled or reset: the chain is dead. */
+	private static boolean live(Player p, int castStart) {
+		return p.isOnline() && ragCastStart.getOrDefault(p.getUniqueId(), Integer.MIN_VALUE) == castStart;
+	}
 
-			if(ragCastStart.getOrDefault(uid, Integer.MIN_VALUE) != castStart) return;
-			if(!p.isOnline() || !ItemUtils.getID(p.getInventory().getItemInMainHand()).equals("skyblock/combat/rag")) {
-				ragCastStart.remove(uid);
-				Utils.debug(Utils.DebugType.SERVER, p, "Rag cast cancelled (axe left the hand) for " + p.getName());
-				return;
+	private static void applyBuff(Player p, int castStart) {
+		if(!live(p, castStart)) return;
+		UUID uid = p.getUniqueId();
+		ragCastStart.remove(uid);
+		Utils.playLocalSound(p, Sound.ENTITY_WOLF_WHINE, 1.0F, 1.5F);
+		p.addScoreboardTag(damage.RagnarockBuff.TAG);
+		// 200 ticks after THIS application; a later cast overwrites it.
+		ragBuffExpiry.put(uid, MinecraftServer.currentTick + BUFF_TICKS);
+		// +150% of the AXE'S Strength as a bonus stat (MAP.md §1.7), not the old Strength potion or flat
+		// 220->250 swap. The stat layer reads the tag; damage/Stats.ragnarockStrength derives it from the axe's
+		// terms, so it tracks a retune.
+		damage.Stats.invalidate(p);
+		Utils.debug(Utils.DebugType.SERVER, p, "Rag Buff applied to " + p.getName());
+		// Only at the latest expiry: after a re-cast this earlier removal no-ops and the later one clears it.
+		Utils.scheduleTask(() -> {
+			if(MinecraftServer.currentTick >= ragBuffExpiry.getOrDefault(uid, 0)) {
+				p.removeScoreboardTag(damage.RagnarockBuff.TAG);
+				ragBuffExpiry.remove(uid);
+				damage.Stats.invalidate(p);
+				Utils.debug(Utils.DebugType.SERVER, p, "Rag Buff expired for " + p.getName());
 			}
-			int tick = elapsed + 1;
-			if(tick == 20 || tick == 40) {
-				Utils.playLocalSound(p, Sound.BLOCK_LEVER_CLICK, 1.0F, 2.0F);
-			}
-			if(tick < WINDUP_TICKS) {
-				ragWindup(p, castStart, tick);
-				return;
-			}
-			ragCastStart.remove(uid);
-			Utils.playLocalSound(p, Sound.ENTITY_WOLF_WHINE, 1.0F, 1.5F);
-			p.addScoreboardTag(damage.RagnarockBuff.TAG);
-			// 200 ticks after THIS application; a later cast overwrites it.
-			ragBuffExpiry.put(uid, MinecraftServer.currentTick + BUFF_TICKS);
-			// +150% of the AXE'S Strength as a bonus stat (MAP.md §1.7), not the old Strength potion or flat
-			// 220->250 swap. The stat layer reads the tag; damage/Stats.ragnarockStrength derives it from the axe's
-			// terms, so it tracks a retune. Keeps applying after the axe leaves the hand: cast, then swap to a
-			// hitting weapon is the point of the item.
-			damage.Stats.invalidate(p);
-			Utils.debug(Utils.DebugType.SERVER, p, "Rag Buff applied to " + p.getName());
-			// Only at the latest expiry: after a re-cast this earlier removal no-ops and the later one clears it.
-			Utils.scheduleTask(() -> {
-				if(MinecraftServer.currentTick >= ragBuffExpiry.getOrDefault(uid, 0)) {
-					p.removeScoreboardTag(damage.RagnarockBuff.TAG);
-					ragBuffExpiry.remove(uid);
-					damage.Stats.invalidate(p);
-					Utils.debug(Utils.DebugType.SERVER, p, "Rag Buff expired for " + p.getName());
-				}
-			}, BUFF_TICKS);
-		}, 1);
+		}, BUFF_TICKS);
+	}
+
+	private static void swapOff(Player p) {
+		if(ragCastStart.remove(p.getUniqueId()) == null) return;
+		p.showTitle(net.kyori.adventure.title.Title.title(Utils.mm("<red><bold>RAG AXE CANCELLED"), net.kyori.adventure.text.Component.empty(),
+				net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofMillis(2000), java.time.Duration.ZERO)));
+		Utils.playLocalSound(p, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0F, 1.0F);
+		Utils.debug(Utils.DebugType.SERVER, p, "Rag cast cancelled (axe left the hand) for " + p.getName());
+	}
+
+	public static final class SwapOff implements Listener {
+		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+		public void onHeld(PlayerItemHeldEvent e) {
+			if(!ragCastStart.containsKey(e.getPlayer().getUniqueId())) return;
+			if(!isRag(e.getPlayer().getInventory().getItem(e.getNewSlot()))) swapOff(e.getPlayer());
+		}
+
+		@EventHandler(priority = EventPriority.MONITOR)
+		public void onSlot(PlayerInventorySlotChangeEvent e) {
+			Player p = e.getPlayer();
+			if(!ragCastStart.containsKey(p.getUniqueId()) || e.getSlot() != p.getInventory().getHeldItemSlot()) return;
+			if(!isRag(e.getNewItemStack())) swapOff(p);
+		}
+
+		private static boolean isRag(ItemStack it) {
+			return it != null && ItemUtils.getID(it).equals("skyblock/combat/rag");
+		}
 	}
 
 	/**

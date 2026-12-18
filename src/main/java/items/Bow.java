@@ -109,10 +109,10 @@ public interface Bow extends Item {
 		return false;
 	}
 
-	/** Duplex arrow unless the bow runs Swarm (Death Bow), plus the two Archer arrows for an Archer. */
+	/** Duplex arrow unless the bow runs Swarm (Death Bow) or Chimera Bows, plus the two Archer arrows for an Archer. */
 	default void fireBonusArrows(Player p, Location aimFrom, ItemStack bow, float speed, double charge) {
 		ItemDef def = Items.of(bow);
-		if(def == null || !def.swarm()) {
+		if(def == null || def.duplex()) {
 			Utils.scheduleTask(() -> fireBonusArrow(p, aimFrom, bow, speed, charge, DUPLEX_SHARE,
 					duplexBuildsLastBreathStacks(), false), DUPLEX_DELAY);
 		}

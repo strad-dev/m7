@@ -1,6 +1,5 @@
 package wardrobe;
 
-import damage.Difficulty;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -92,7 +91,7 @@ public final class Wardrobe implements CommandExecutor, Listener {
 		PlayerInventory inv = p.getInventory();
 		ItemStack[] on = {inv.getHelmet(), inv.getChestplate(), inv.getLeggings(), inv.getBoots()};
 		for(int k = 0; k < Wardrobes.PIECES; k++) if(!Objects.equals(Wardrobes.key(o.armor[k]), Wardrobes.key(on[k]))) return false;
-		return o.pet == null || !Difficulty.manualPets() || Pets.equipped(p) == o.pet;
+		return o.pet == null || Pets.equipped(p) == o.pet;
 	}
 
 	@EventHandler
@@ -154,7 +153,7 @@ public final class Wardrobe implements CommandExecutor, Listener {
 		inv.setChestplate(copy(o.armor[1]));
 		inv.setLeggings(copy(o.armor[2]));
 		inv.setBoots(copy(o.armor[3]));
-		if(o.pet != null && Difficulty.manualPets()) Pets.equip(p, o.pet, null);
+		if(o.pet != null) Pets.equip(p, o.pet, null);
 		damage.Stats.invalidate(p);
 		p.updateInventory();
 		p.sendMessage(Utils.msg("<green>Equipped wardrobe slot " + (index + 1)));
@@ -288,7 +287,7 @@ public final class Wardrobe implements CommandExecutor, Listener {
 	}
 
 	private static ItemStack petIcon(Player p, PetType pet, int index, boolean worn) {
-		boolean out = Difficulty.manualPets() && Pets.equipped(p) == pet;
+		boolean out = Pets.equipped(p) == pet;
 		return addLore(stripAction(pet.icon(out, false)), actionLines(index, worn, "<yellow>Click to change"));
 	}
 

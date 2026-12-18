@@ -135,7 +135,7 @@ public class TabCompletor implements TabCompleter {
 
 			case "dungeonsettings" -> {
 				if(args.length == 1) {
-					for(String setting : new String[]{"difficulty", "mayor", "watcherfix", "badbonzo", "batbug", "autostep", "gravity"}) {
+					for(String setting : new String[]{"difficulty", "mayor", "watcherfix", "badbonzo", "batbug", "chimerabows", "autostep", "gravity"}) {
 						if(setting.startsWith(args[0].toLowerCase())) completions.add(setting);
 					}
 				} else if(args.length == 2 && args[0].equalsIgnoreCase("difficulty")) {
@@ -160,7 +160,15 @@ public class TabCompletor implements TabCompleter {
 					for(plugin.BatBug b : plugin.BatBug.values()) {
 						if(b.id().startsWith(args[1].toLowerCase())) completions.add(b.id());
 					}
-				} else if(args.length == 2 && (args[0].equalsIgnoreCase("autostep") || args[0].equalsIgnoreCase("gravity"))) {
+				} else if(args.length == 2 && args[0].equalsIgnoreCase("chimerabows")) {
+					for(plugin.ChimeraBows c : plugin.ChimeraBows.values()) {
+						if(c.id().startsWith(args[1].toLowerCase())) completions.add(c.id());
+					}
+				} else if(args.length == 2 && args[0].equalsIgnoreCase("autostep")) {
+					for(plugin.Talismans.Autostep a : plugin.Talismans.Autostep.values()) {
+						if(a.id.startsWith(args[1].toLowerCase())) completions.add(a.id);
+					}
+				} else if(args.length == 2 && args[0].equalsIgnoreCase("gravity")) {
 					for(String v : new String[]{"on", "off"}) {
 						if(v.startsWith(args[1].toLowerCase())) completions.add(v);
 					}

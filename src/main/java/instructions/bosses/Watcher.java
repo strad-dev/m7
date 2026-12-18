@@ -20,8 +20,10 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.EulerAngle;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import plugin.WatcherFix;
 import plugin.BossScheduler;
 import plugin.M7;
@@ -56,7 +58,9 @@ public class Watcher {
 	private static final Random random = new Random();
 	private static final double MAX_SPEED = 1.0;        // blocks per tick
 	private static final double ACCEL = 0.1;            // blocks per tick per tick
-	private static final double HEAD_ACCEL = 0.08;      // blocks per tick per tick, the head stand
+	private static final double HEAD_ACCEL = 0.08;      // blocks per tick per tick, the head
+	private static final float HEAD_SPIN = 25f;         // degrees per tick
+	private static final Transformation HEAD_TRANSFORM = new Transformation(new Vector3f(0, 2.03f, 0), new AxisAngle4f(), new Vector3f(1.1875f, 1.1875f, 1.1875f), new AxisAngle4f());
 	/** Phase tick the second wave starts, from the Blood Room opening: the hard cooldown {@link WatcherFix} removes. */
 	private static final int SECOND_WAVE_TICK = 420;
 	/** {@link WatcherFix}: second wave this long after he is back on his perch. */
@@ -414,29 +418,23 @@ public class Watcher {
 		moveEntitySmooth(watcher, current, l, watcherSpeed(), () -> {
 			mobCount++;
 			final int idx = mobCount; // 1-based; mobCount advances as spawns chain
-			Location headStart = l.clone();
 			Location endLoc = new Location(world, -120.5, 75, -56.5);
-
-			ArmorStand stand = world.spawn(headStart, ArmorStand.class);
-			stand.setGravity(false);
-			stand.setVisible(false);
-			stand.setCustomNameVisible(false);
-			stand.setInvulnerable(true);
-			// Marker = no hitbox. The stand drifts where players aim; with a hitbox arrows hit it, our damage path
-			// ignores setInvulnerable and kills it, and even a cancelled hit eats pierce. Head and pose still render.
-			stand.setMarker(true);
-			stand.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, -1, 255));
-			ItemStack zombieHead = new ItemStack(Material.ZOMBIE_HEAD);
-			Objects.requireNonNull(stand.getEquipment()).setHelmet(zombieHead);
+			Location headFrom = l.clone().add(0, 1, 0);
+			ItemDisplay head = world.spawn(headFrom, ItemDisplay.class, d -> {
+				d.setItemStack(new ItemStack(Material.ZOMBIE_HEAD));
+				d.setTransformation(HEAD_TRANSFORM);
+				d.setTeleportDuration(2);
+				d.setPersistent(false);
+			});
 
 			if(Utils.isSuperVerbose()) Utils.debug(Utils.DebugType.BOSS, "Begin spawning " + mobName + " (" + fmt(l) + ")");
-			moveEntitySmooth(stand, headStart.clone().add(0, 1, 0), endLoc, 0.4, () -> {
+			moveEntitySmooth(head, headFrom, endLoc, 0.4, () -> {
 				// Only the spawn is on the boss lane; travel stays on the raw schedule. schedule(...,1) fires at the
 				// START of next tick, so the mob exists before the mage's same-tick beam (mid-tick lost that race).
 				BossScheduler.schedule(() -> {
 					spawnMob(endLoc, mobName);
 					Utils.timer("<green>Blood Mob " + idx + "/" + mobTotal() + " spawned (" + mobName + ") | " + formatTick(phaseRel()));
-					stand.remove();
+					head.remove();
 				}, 1);
 			});
 
@@ -511,20 +509,19 @@ public class Watcher {
 				if(entity.equals(watcher)) {
 					watcher.teleport(currentLoc.clone().setDirection(direction));
 				} else {
-					entity.teleport(currentLoc.clone());
-				}
-
-				if(entity instanceof ArmorStand armorStand) {
+					Location spun = currentLoc.clone();
+					spun.setYaw(HEAD_SPIN * (tick + 1));
+					entity.teleport(spun);
 					world.spawnParticle(Particle.DUST, currentLoc.clone().add(0, 1.5, 0), 0, new Particle.DustOptions(Color.BLACK, 1));
 					world.spawnParticle(Particle.DUST, currentLoc.clone().add(0, 1.5, 0), 0, new Particle.DustOptions(Color.PURPLE, 1));
 					world.spawnParticle(Particle.DUST, currentLoc.clone().add(0, 1.5, 0), 0, new Particle.DustOptions(Color.WHITE, 1));
-					EulerAngle pose = armorStand.getHeadPose();
-					armorStand.setHeadPose(pose.add(0, Math.toRadians(25), 0));
 				}
 
 				tick++;
 				if(tick >= movementTicks) {
-					entity.teleport(end);
+					Location last = end.clone();
+					if(!entity.equals(watcher)) last.setYaw(HEAD_SPIN * tick);
+					entity.teleport(last);
 
 					if(entity.equals(watcher)) {
 						Vector lookVec = ORIGINAL_POSITION.toVector().subtract(end.toVector());
@@ -627,7 +624,7 @@ public class Watcher {
 		}
 	}
 
-	/** Blocks per tick. The head stand keeps its own 0.4. */
+	/** Blocks per tick. The head keeps its own 0.4. */
 	private static double watcherSpeed() {
 		return MAX_SPEED;
 	}

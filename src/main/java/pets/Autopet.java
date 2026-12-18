@@ -1,6 +1,5 @@
 package pets;
 
-import damage.Difficulty;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -22,9 +21,6 @@ import java.util.UUID;
  * Rule is <b>(trigger, pet to equip, any number of exception pets)</b>; an exception means "fire UNLESS that pet
  * is out", so a deliberate choice isn't undone by the next trigger. Rules live on the profile ({@code Pets}),
  * edited in {@link AutopetMenu}.
- * <p>
- * <b>No-op outside {@link Difficulty#manualPets()}</b>, checked at each entry point, not at registration, since
- * the mode is a server-wide global {@code /m7practice} changes between runs.
  * <p>
  * Three of four triggers aren't events: each needs one call from the file that owns the moment (see the
  * {@code onXxx} methods). Only Rod Swap is a Bukkit event, handled here.
@@ -154,7 +150,7 @@ public final class Autopet implements Listener {
 	 * the next hit.
 	 */
 	public static void onCombatHit(Player p) {
-		if(p == null || !Difficulty.manualPets()) return;
+		if(p == null) return;
 		int now = Utils.serverTick();
 		Integer last = lastHitTick.put(p.getUniqueId(), now);
 		if(last != null && now - last <= COMBAT_LAPSE_TICKS) return; // same fight
@@ -182,7 +178,6 @@ public final class Autopet implements Listener {
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onFish(PlayerFishEvent e) {
 		if(e.getState() != PlayerFishEvent.State.FISHING) return;
-		if(!Difficulty.manualPets()) return;
 		Player p = e.getPlayer();
 		if(!items.util.PitchinRod.INSTANCE.matches(p.getInventory().getItemInMainHand())) return;
 		fire(p, Trigger.ROD_SWAP);
@@ -238,11 +233,6 @@ public final class Autopet implements Listener {
 
 	/** Run a trigger for every real player online, for the two whole-run triggers. */
 	private static void fireForEveryone(Trigger t) {
-		if(!Difficulty.manualPets()) {
-			Utils.debug(Utils.DebugType.BOSS, "Autopet " + t.name() + ": skipped, mode is "
-					+ Difficulty.current().displayName() + " and autopet is off in Classic");
-			return;
-		}
 		for(Player p : Bukkit.getOnlinePlayers()) fire(p, t);
 	}
 
@@ -251,7 +241,7 @@ public final class Autopet implements Listener {
 	 * are spectators, not in the run, and would get a line per boss.
 	 */
 	private static void fire(Player p, Trigger t) {
-		if(!Difficulty.manualPets() || p == null) return;
+		if(p == null) return;
 		// EVERY skip below logs why at BOSS verbosity. Not firing and firing onto the pet already out are both
 		// silent in chat, so "autopet did nothing" has five causes; these lines tell them apart.
 		if(Utils.isSpectator(p)) {

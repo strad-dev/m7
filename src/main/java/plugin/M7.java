@@ -115,6 +115,7 @@ public final class M7 extends JavaPlugin {
 		getServer().getPluginManager().registerEvents(new PearlHelper(), this);
 		getServer().getPluginManager().registerEvents(new MiscListener(), this);
 		getServer().getPluginManager().registerEvents(new CustomItems(), this);
+		getServer().getPluginManager().registerEvents(new items.combat.RagnarockAxe.SwapOff(), this);
 		getServer().getPluginManager().registerEvents(new AllMobsHaveNames(), this);
 		getServer().getPluginManager().registerEvents(new StormCrushExplosion(), this);
 		getServer().getPluginManager().registerEvents(new GoldorListener(), this);

@@ -45,7 +45,12 @@ public final class Terminator implements Bow, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "⚚ Terminator";
+		return "Terminator";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

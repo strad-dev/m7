@@ -61,8 +61,7 @@ public final class StatListener implements Listener {
 	}
 
 	/**
-	 * Drop the cache and re-render Chimera lore. A hat forces the Black Cat in assumed modes, changing what Chimera
-	 * copies. {@code StatLore.refreshChimeraLore} defers a tick and no-ops if the pet didn't move, so this is cheap.
+	 * Drop the cache and re-render Chimera lore. {@code StatLore.refreshChimeraLore} defers a tick and no-ops if the pet didn't move, so this is cheap.
 	 * Not on {@link #onQuit}: that invalidates everyone for Legion, but nobody's pet changed.
 	 */
 	private static void refresh(Player p) {

@@ -144,21 +144,25 @@ public final class StatLore {
 		// its result applies, Pets.equip from a menu click), and writing slots now races that. isEnabled guards
 		// shutdown, where the scheduler refuses tasks.
 		if(!M7.getInstance().isEnabled()) return;
-		Bukkit.getScheduler().runTask(M7.getInstance(), () -> rerenderChimeraNow(p));
+		Bukkit.getScheduler().runTask(M7.getInstance(), () -> rerenderNow(p, ItemDef::chimera));
+	}
+
+	/** Same for every bow: {@code plugin/ChimeraBows} moves Chimera's copy on or off them. */
+	public static void refreshBowLore(Player p) {
+		if(p == null || !M7.getInstance().isEnabled()) return;
+		Bukkit.getScheduler().runTask(M7.getInstance(), () -> rerenderNow(p, def -> def.category() == ItemCategory.RANGED));
 	}
 
 	/** {@link #refreshChimeraLore}'s deferred half. Never call directly. */
-	private static void rerenderChimeraNow(Player p) {
+	private static void rerenderNow(Player p, java.util.function.Predicate<ItemDef> which) {
 		if(!p.isOnline()) return;
 		if(p.getOpenInventory().getTopInventory().getHolder() instanceof loadout.LoadoutEditor.EditorHolder) return;
-		// MELEE: lore has no hit to take a path from, and ABILITY would assume the Crow. Ignored in realistic, where
-		// manualPets() short-circuits in Pet.forPlayer.
-		Pet pet = Pet.forPlayer(p, DamagePath.MELEE);
+		Pet pet = Pet.forPlayer(p);
 		PlayerInventory inv = p.getInventory();
 		for(int slot = 0; slot < inv.getSize(); slot++) {
 			ItemStack before = inv.getItem(slot);
 			ItemDef def = Items.of(before);
-			if(def == null || !def.chimera()) continue;
+			if(def == null || !which.test(def)) continue;
 			ItemStack after = rerender(before.clone(), pet);
 			// isSimilar ignores amount, which the clone kept, so this is a full compare. Usually nothing changed;
 			// skipping the write avoids resending a slot every click.

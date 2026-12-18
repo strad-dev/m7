@@ -25,7 +25,12 @@ public final class BonzoMask implements Wearable {
 
 	@Override
 	public String baseName() {
-		return "⚚ Bonzo's Mask";
+		return "Bonzo's Mask";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

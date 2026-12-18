@@ -343,7 +343,7 @@ public final class Damage {
 		sum += CombatState.comboAdditive(p);
 		for(MobType t : types) if(t.hasRuler()) sum += RULER;
 		if(target instanceof EnderDragon) sum += DRACONIC_ARTIFACT;
-		Pet pet = Pet.forPlayer(p, path);
+		Pet pet = Pet.forPlayer(p);
 		sum += pet.damageAdditive(types);
 
 		// --- ENCHANTMENTS, on the WEAPON, so a punch gets none. Everything outside this block (attributes, potions,
@@ -491,7 +491,7 @@ public final class Damage {
 		if(path.isMelee()) TargetDebuffs.applyLethality(target, p);
 		if(path == DamagePath.BOW) {
 			TargetDebuffs.applyTwilightPoison(target);
-			if(weapon == null || !weapon.swarm()) TargetDebuffs.applyDuplexFire(target);
+			if(weapon == null || weapon.duplex()) TargetDebuffs.applyDuplexFire(target);
 			if(buildsLastBreath && weapon != null && "skyblock/combat/last_breath".equals(weapon.loreId())) {
 				TargetDebuffs.applyLastBreath(target);
 			}

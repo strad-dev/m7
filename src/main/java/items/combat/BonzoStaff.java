@@ -39,7 +39,12 @@ public final class BonzoStaff implements Weapon, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "⚚ Bonzo Staff";
+		return "Bonzo Staff";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

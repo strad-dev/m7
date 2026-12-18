@@ -34,7 +34,12 @@ public final class LastBreath implements Bow, AbilityItem {
 
 	@Override
 	public String baseName() {
-		return "⚚ Last Breath";
+		return "Last Breath";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

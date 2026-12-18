@@ -4,6 +4,7 @@ import damage.Difficulty;
 import damage.Mayor;
 import plugin.BadBonzo;
 import plugin.BatBug;
+import plugin.ChimeraBows;
 import plugin.WatcherFix;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -15,7 +16,7 @@ import org.jspecify.annotations.NonNull;
 import plugin.Utils;
 
 /**
- * {@code /dungeonsettings [difficulty [<mode>] | mayor [<jerry_paul|paul|jerry|other|derpy>] | watcherfix [<on|off>] | badbonzo [<on|off>] | batbug [<on|off>]]} - this server's
+ * {@code /dungeonsettings [difficulty [<mode>] | mayor [<jerry_paul|paul|jerry|other|derpy>] | watcherfix [<on|off>] | badbonzo [<on|off>] | batbug [<on|off>] | chimerabows [<on|off>]]} - this server's
  * dungeon settings (MAP.md §0). No args prints them; a setting with no value steps it to the next value.
  * <p>
  * Four independent settings, any combination is valid:
@@ -23,8 +24,8 @@ import plugin.Utils;
  *   <li><b>difficulty</b> ({@link Difficulty}) - <i>classic</i> assumes all four debuffs applied and blessings
  *       maxed, so you can focus on movement and routing. <i>perfect_rng</i> makes those live inputs (debuffs have
  *       to be built, blessings are what the party collected) and turns on the instakills in {@code death/Deaths},
- *       but the dungeon still rolls your way: one-click terminals, short devices, assumed pet. <i>rta</i> (shown
- *       as "Realistic") adds the manual work: generated terminal puzzles, working devices, your own pet menu.</li>
+ *       but the dungeon still rolls your way: one-click terminals, short devices. <i>rta</i> (shown
+ *       as "Realistic") adds the manual work: generated terminal puzzles, working devices.</li>
  *   <li><b>mayor</b> ({@link Mayor}) - <i>jerry_paul</i> (default) gives EZPZ +10 bonus score, boosted blessings
  *       and Jerry's +10% stats, <i>paul</i> the first two, <i>jerry</i> only the stats, <i>other</i> none,
  *       <i>derpy</i> none and doubles every mob's health.</li>
@@ -47,7 +48,7 @@ import plugin.Utils;
  */
 public class DungeonSettings implements CommandExecutor {
 	private static final String USAGE =
-			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off] | autostep [on|off] | gravity [on|off]]";
+			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off] | chimerabows [on|off] | autostep [on|sneak|off] | gravity [on|off]]";
 
 	/**
 	 * Typed mode names, joined from {@link Difficulty} so the usage line can't drift from the enum.
@@ -81,8 +82,9 @@ public class DungeonSettings implements CommandExecutor {
 			case "watcherfix" -> watcherFix(sender, args);
 			case "badbonzo" -> badBonzo(sender, args);
 			case "batbug" -> batBug(sender, args);
-			case "autostep" -> talisman(sender, args, true);
-			case "gravity" -> talisman(sender, args, false);
+			case "chimerabows" -> chimeraBows(sender, args);
+			case "autostep" -> autostep(sender, args);
+			case "gravity" -> gravity(sender, args);
 			default -> sender.sendMessage(Utils.msg(USAGE));
 		}
 		return true;
@@ -106,11 +108,14 @@ public class DungeonSettings implements CommandExecutor {
 		sender.sendMessage(Utils.msg("<dark_gray>- <gray>batbug: <yellow><value>  <dark_gray><desc>",
 				Placeholder.unparsed("value", BatBug.current().id()),
 				Placeholder.unparsed("desc", describe(BatBug.current()))));
+		sender.sendMessage(Utils.msg("<dark_gray>- <gray>chimerabows: <yellow><value>  <dark_gray><desc>",
+				Placeholder.unparsed("value", ChimeraBows.current().id()),
+				Placeholder.unparsed("desc", describe(ChimeraBows.current()))));
 		if(sender instanceof Player p) {
-			sender.sendMessage(Utils.msg("<dark_gray>- <gray>autostep: <yellow>" + onOff(plugin.Talismans.autostep(p))
-					+ "  <dark_gray>yours only: step height " + plugin.Talismans.STEP_HEIGHT + " (experimental)"));
+			sender.sendMessage(Utils.msg("<dark_gray>- <gray>autostep: <yellow>" + plugin.Talismans.autostep(p).id
+					+ "  <dark_gray>yours only: step height " + plugin.Talismans.STEP_HEIGHT + " (sneak = off while sneaking) at run start, the Autostep Talisman item switches it"));
 			sender.sendMessage(Utils.msg("<dark_gray>- <gray>gravity: <yellow>" + onOff(plugin.Talismans.gravity(p))
-					+ "  <dark_gray>yours only: gravity " + plugin.Talismans.GRAVITY + " at run start, the Gravity Talisman item switches it (experimental)"));
+					+ "  <dark_gray>yours only: gravity " + plugin.Talismans.GRAVITY + " at run start, the Gravity Talisman item switches it"));
 		}
 		sender.sendMessage(Utils.msg("<dark_gray>Change one with <white>/dungeonsettings <setting> [value]"));
 	}
@@ -193,13 +198,28 @@ public class DungeonSettings implements CommandExecutor {
 		announce(by, "Bad Bonzo", SettingsMenu.label(next));
 	}
 
-	private static void talisman(CommandSender sender, String[] args, boolean autostep) {
+	private static void autostep(CommandSender sender, String[] args) {
 		if(!(sender instanceof Player p)) {
 			sender.sendMessage(Utils.msg("<red>Only players have talismans"));
 			return;
 		}
-		boolean now = autostep ? plugin.Talismans.autostep(p) : plugin.Talismans.gravity(p);
-		boolean next = !now;
+		plugin.Talismans.Autostep next = plugin.Talismans.autostep(p).next();
+		if(args.length >= 2) {
+			next = plugin.Talismans.Autostep.parse(args[1]);
+			if(next == null) {
+				sender.sendMessage(Utils.msg(USAGE));
+				return;
+			}
+		}
+		applyAutostep(p, next, !(args.length >= 3 && args[2].equalsIgnoreCase("quiet")));
+	}
+
+	private static void gravity(CommandSender sender, String[] args) {
+		if(!(sender instanceof Player p)) {
+			sender.sendMessage(Utils.msg("<red>Only players have talismans"));
+			return;
+		}
+		boolean next = !plugin.Talismans.gravity(p);
 		if(args.length >= 2) {
 			switch(args[1].toLowerCase()) {
 				case "on", "true", "enabled", "yes" -> next = true;
@@ -210,17 +230,17 @@ public class DungeonSettings implements CommandExecutor {
 				}
 			}
 		}
-		applyTalisman(p, autostep, next, !(args.length >= 3 && args[2].equalsIgnoreCase("quiet")));
+		applyGravity(p, next, !(args.length >= 3 && args[2].equalsIgnoreCase("quiet")));
 	}
 
-	static void applyTalisman(Player p, boolean autostep, boolean on) {
-		applyTalisman(p, autostep, on, true);
+	static void applyAutostep(Player p, plugin.Talismans.Autostep a, boolean announce) {
+		plugin.Talismans.setAutostep(p, a);
+		if(announce) p.sendMessage(Utils.msg("<gray>Autostep Talisman <white>" + a.displayName));
 	}
 
-	static void applyTalisman(Player p, boolean autostep, boolean on, boolean announce) {
-		if(autostep) plugin.Talismans.setAutostep(p, on);
-		else plugin.Talismans.setGravity(p, on);
-		if(announce) p.sendMessage(Utils.msg("<gray>" + (autostep ? "Autostep" : "Gravity") + " Talisman <white>" + (on ? "On" : "Off")));
+	static void applyGravity(Player p, boolean on, boolean announce) {
+		plugin.Talismans.setGravity(p, on);
+		if(announce) p.sendMessage(Utils.msg("<gray>Gravity Talisman <white>" + (on ? "On" : "Off")));
 	}
 
 	private static void announce(CommandSender by, String label, String value) {
@@ -252,12 +272,31 @@ public class DungeonSettings implements CommandExecutor {
 		announce(by, "Bat Bug", SettingsMenu.label(next));
 	}
 
+	private static void chimeraBows(CommandSender sender, String[] args) {
+		ChimeraBows next;
+		if(args.length >= 2) {
+			next = ChimeraBows.parse(args[1]);
+			if(next == null) {
+				sender.sendMessage(Utils.msg(USAGE));
+				return;
+			}
+			ChimeraBows.set(next);
+		} else {
+			next = ChimeraBows.toggle();
+		}
+		applyChimeraBows(next, sender);
+	}
+
+	static void applyChimeraBows(ChimeraBows next, CommandSender by) {
+		announce(by, "Chimera Bows", SettingsMenu.label(next));
+	}
+
 	/** One line on what a value means. MiniMessage: inserted as a parsed placeholder. */
 	private static String describe(Difficulty d) {
 		return switch(d) {
 			case CLASSIC -> "Debuffs are automatically applied and blessings are always maxed.";
 			case PERFECT_RNG -> "Debuffs must be manually applied, you can <bold><red>die</red></bold>, terminals must be manually completed.  Assumes the best RNG possible.";
-			case REALISTIC -> "In addition to modifiers in Perfect RNG, you must manually manage pets, and terminals are randomly generated.";
+			case REALISTIC -> "In addition to modifiers in Perfect RNG, terminals are randomly generated.";
 		};
 	}
 
@@ -273,6 +312,10 @@ public class DungeonSettings implements CommandExecutor {
 			case OFF -> "The Watcher waits for tick 420 before his second wave, like Hypixel.";
 			case ON -> "The Watcher starts his second wave 3s after returning to the center.";
 		};
+	}
+
+	private static String describe(ChimeraBows c) {
+		return "Apply Chimera V as the Ultimate Enchant to all of your Bows! (experimental)";
 	}
 
 	private static String describe(BatBug b) {

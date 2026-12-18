@@ -27,7 +27,7 @@ import plugin.Utils;
  * <b>Perfect RNG and realistic differ only in what's done BY HAND</b>, never damage. Perfect RNG rolls in your
  * favour: easy terminal boards, Sharp Shooter in the one learnable order, fixed dragon colours. Realistic takes that
  * away: {@link #realPuzzles()} turns on generated terminals, real Arrow Align, rolled Sharp Shooter, dragon orders and
- * Simon Says sequences. Both run their own pet menu ({@link #manualPets()}).
+ * Simon Says sequences.
  * <p>
  * Ask {@link #liveInputs()}, never {@code == PERFECT_RNG}, which silently drops realistic to the classic tables.
  * <p>
@@ -170,14 +170,6 @@ public enum Difficulty {
 	 * {@link #realPuzzles()} it plays one fixed order.
 	 */
 	public static boolean realSimonSays() {
-		return current != CLASSIC;
-	}
-
-	/**
-	 * Player manages their own pet ({@code pets/}). Both live modes; the one case {@code damage/Pet.forPlayer} stops
-	 * answering from its table.
-	 */
-	public static boolean manualPets() {
 		return current != CLASSIC;
 	}
 

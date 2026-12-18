@@ -1,6 +1,5 @@
 package pets;
 
-import damage.Difficulty;
 import items.ItemFactory;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -130,14 +129,6 @@ public final class PetMenu implements CommandExecutor, Listener {
 			return true;
 		}
 		boolean arranging = command.getName().equalsIgnoreCase("petloadout");
-		// /petloadout only edits settings, so it opens in any mode.
-		if(!arranging && !Difficulty.manualPets()) {
-			// Say which mode it needs: opening onto an assumed pet would be worse than not opening.
-			sender.sendMessage(Utils.msg("<red>Pets are yours to pick only in <white>Perfect RNG</white> and <white>Realistic</white> mode."));
-			sender.sendMessage(Utils.msg("<gray>The mode is <white>" + Difficulty.current().displayName()
-					+ "</white>, where your pet follows from what you are doing."));
-			return true;
-		}
 		// /pets <player>: a look at someone else's menu (mc-tas-lang sends a watcher's /pets here for the fake).
 		if(!arranging && args.length > 0) {
 			Player owner = Bukkit.getPlayerExact(args[0]);

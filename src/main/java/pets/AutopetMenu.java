@@ -1,6 +1,5 @@
 package pets;
 
-import damage.Difficulty;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -116,14 +115,11 @@ public final class AutopetMenu implements Listener {
 		e.setCancelled(true); // a click target, not an inventory - see PetMenu
 		if(!(e.getWhoClicked() instanceof Player p)) return;
 		if(e.getClickedInventory() != e.getView().getTopInventory()) return;
-		// No mode check on purpose: /petloadout reaches this in every mode, and it only edits the player's own
-		// preference; a gate would just make the buttons silently stop working.
 
 		int slot = e.getRawSlot();
 		if(slot == BACK_SLOT) {
-			// Deferred a tick like every view swap: this window's close has to land first. Outside the live modes, back to
-			// arranging, since the summoning half would summon.
-			Bukkit.getScheduler().runTask(M7.getInstance(), () -> parent.open(p, !Difficulty.manualPets()));
+			// Deferred a tick like every view swap: this window's close has to land first.
+			Bukkit.getScheduler().runTask(M7.getInstance(), () -> parent.open(p, false));
 			return;
 		}
 		for(int i = 0; i < TRIGGER_SLOTS.length && i < Autopet.Trigger.values().length; i++) {

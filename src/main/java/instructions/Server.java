@@ -128,7 +128,7 @@ public class Server {
 		// Starting pet (editor slot 51). At setup, not startSection (countdown end), or the warp-in runs on last
 		// run's pet and Max Speed. Late arrivals get it on join (PetMenu.onJoin); autopet RUN_START still wins.
 		pets.Pets.applyStartingPets();
-		plugin.Talismans.resetGravityToSettings();
+		plugin.Talismans.resetToSettings();
 
 		if(section.equals("boss") || section.equals("maxor")) {
 			listeners.OutOfBounds.schedulePreRunReturns(world, section, MAXOR_GRACE_TICKS);
@@ -223,7 +223,8 @@ public class Server {
 	 * and {@code M7.onDisable}, always before spawns and never inside {@link #serverSetup} (would race its spawns).
 	 *
 	 * <p>Exclusions are exactly the types the plugin never spawns (only referenced in lists like this and
-	 * {@code items.ItemUtils.doNotKill}), so they can't leak a run entity:
+	 * {@code items.ItemUtils.doNotKill}), so they can't leak a run entity, except the Gyrokinetic Wand's block
+	 * displays, which remove themselves after 3s and are never saved:
 	 * <ul>
 	 *   <li>{@code player};
 	 *   <li>{@code villager}: Mort/Wizard NPCs;

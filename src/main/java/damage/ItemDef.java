@@ -113,7 +113,7 @@ public final class ItemDef {
 		StatBlock gems = StatBlock.EMPTY;
 		for(Gemstones.Slot slot : gemSlots) gems = gems.plus(Gemstones.stats(slot, rarity()));
 		if(!gems.isEmpty()) out.put("gemstones", gems);
-		if(chimera && pet != null && !pet.chimeraCopy().isEmpty()) {
+		if(chimera() && pet != null && !pet.chimeraCopy().isEmpty()) {
 			out.put("chimera (" + pet + ")", pet.chimeraCopy());
 		}
 		return out;
@@ -124,12 +124,22 @@ public final class ItemDef {
 	 * {@code StatLore.refreshChimeraLore} asks this instead of listing weapon names.
 	 */
 	public boolean chimera() {
-		return chimera;
+		return chimera || chimeraBow();
 	}
 
 	/** Swarm V in the ultimate slot, so on a bow no Duplex: no extra arrow, no fire debuff. */
 	public boolean swarm() {
-		return swarm;
+		return swarm && !chimeraBow();
+	}
+
+	/** Duplex V in a bow's ultimate slot: neither Swarm nor {@code plugin/ChimeraBows}. */
+	public boolean duplex() {
+		return !swarm && !chimeraBow();
+	}
+
+	/** {@code plugin/ChimeraBows} puts Chimera V in every bow's ultimate slot but the Last Breath's, which keeps Duplex. */
+	private boolean chimeraBow() {
+		return category == ItemCategory.RANGED && plugin.ChimeraBows.enabled() && !"skyblock/combat/last_breath".equals(loreId);
 	}
 
 	/** Flame I, on every bow: each arrow hit burns for 6% of it, {@code Procs.flame}. */

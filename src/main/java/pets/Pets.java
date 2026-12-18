@@ -2,7 +2,6 @@ package pets;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import damage.Difficulty;
 import damage.Pet;
 import org.bukkit.entity.Player;
 import plugin.Catalog;
@@ -25,11 +24,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Who has which pet out, menu layout, autopet rules: all of the live modes' pet state, in memory and on disk.
+ * Who has which pet out, menu layout, autopet rules: all pet state, in memory and on disk.
  *
  * <h2>The damage pipeline's entry point</h2>
- * {@code damage/Pet.forPlayer} calls {@link #equippedDamagePet(Player)} whenever {@link Difficulty#manualPets()}
- * is on, <b>per stat aggregate</b> (several times a swing). So it's a map read: the file loads once per player
+ * {@code damage/Pet.forPlayer} calls {@link #equippedDamagePet(Player)} <b>per stat aggregate</b> (several times a swing). So it's a map read: the file loads once per player
  * (join or first miss), then {@link #CACHE}. Nothing here may touch disk on a read path.
  *
  * <h2>Its own file, on purpose</h2>
@@ -104,11 +102,11 @@ public final class Pets {
 
 	/**
 	 * Action-bar segment {@code " | [Lvl N] Name"}, appended by {@code Utils.sendActionBar} and drawn by
-	 * {@code death/Deaths}' fallback when no HUD owns the bar. <b>Live modes only</b>, classic assumes the pet.
-	 * Nothing for spectators.
+	 * {@code death/Deaths}' fallback when no HUD owns the bar. Nothing for
+	 * spectators.
 	 */
 	public static String actionBarSegment(Player p) {
-		if(!Difficulty.manualPets() || Utils.isSpectator(p)) return "";
+		if(Utils.isSpectator(p)) return "";
 		return Utils.ACTION_BAR_SEPARATOR + equipped(p).colouredName();
 	}
 
@@ -178,7 +176,7 @@ public final class Pets {
 	 * Spectators skipped: not in the run.
 	 */
 	public static void applyStartingPet(Player p) {
-		if(!Difficulty.manualPets() || Utils.isSpectator(p)) return;
+		if(Utils.isSpectator(p)) return;
 		equip(p, startingPet(p), null);
 	}
 

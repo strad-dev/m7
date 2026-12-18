@@ -64,9 +64,8 @@ public final class DeathBow implements Bow, AbilityItem {
 	}
 
 	/**
-	 * {@code TerminatorArrow} is a misnomer for "arrow from one of our ordinary bows": removed on block hit, phases
-	 * through Gyrokinetic falling blocks, no pickup, honours a boss made vulnerable on the hit's tick. A plain bow
-	 * wants all four, same as the Last Breath.
+	 * {@code TerminatorArrow} is a misnomer for "arrow from one of our ordinary bows": removed on block hit, no
+	 * pickup, honours a boss made vulnerable on the hit's tick. A plain bow wants all three, same as the Last Breath.
 	 */
 	@Override
 	public List<String> arrowTags() {

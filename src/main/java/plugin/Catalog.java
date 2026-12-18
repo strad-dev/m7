@@ -100,10 +100,17 @@ public final class Catalog {
 		return out;
 	}
 
-	private static Map<String, String> talismanStates(java.util.function.Function<Boolean, ItemStack> button) {
+	/** Settings button per state id, for the network's settings menu. */
+	private static Map<String, String> gravityStates() {
 		Map<String, String> out = new LinkedHashMap<>();
-		out.put("on", ItemSerial.toB64(button.apply(true)));
-		out.put("off", ItemSerial.toB64(button.apply(false)));
+		out.put("on", ItemSerial.toB64(commands.SettingsMenu.gravityButton(true)));
+		out.put("off", ItemSerial.toB64(commands.SettingsMenu.gravityButton(false)));
+		return out;
+	}
+
+	private static Map<String, String> autostepStates() {
+		Map<String, String> out = new LinkedHashMap<>();
+		for (Talismans.Autostep a : Talismans.Autostep.values()) out.put(a.id, ItemSerial.toB64(commands.SettingsMenu.autostepButton(a)));
 		return out;
 	}
 
@@ -122,8 +129,8 @@ public final class Catalog {
 			f.defaultPet = pets.Pets.DEFAULT_PET.name();
 			f.autopet = autopetTriggers();
 			f.talismans = new LinkedHashMap<>();
-			f.talismans.put("autostep", talismanStates(commands.SettingsMenu::autostepButton));
-			f.talismans.put("gravity", talismanStates(commands.SettingsMenu::gravityButton));
+			f.talismans.put("autostep", autostepStates());
+			f.talismans.put("gravity", gravityStates());
 			f.wardrobe = new ArrayList<>();
 			for (org.bukkit.inventory.EquipmentSlot slot : WARDROBE_SLOTS) {
 				List<String> options = new ArrayList<>();
@@ -206,7 +213,8 @@ public final class Catalog {
 				StormChestplate.INSTANCE.build(ReforgeId.LOVING),
 				StormLeggings.INSTANCE.build(ReforgeId.NECROTIC),
 				StormBoots.INSTANCE.build(ReforgeId.NECROTIC),
-				items.util.GravityTalisman.INSTANCE.build());
+				items.util.GravityTalisman.INSTANCE.build(),
+				items.util.AutostepTalisman.INSTANCE.build());
 	}
 
 	/**
@@ -224,16 +232,16 @@ public final class Catalog {
 			// Row 1: the core damage kit.
 			"Heroic Hyperion",
 			"Withered Hyperion",
-			"Precise ⚚ Terminator",
+			"⚚ Precise Terminator",
 			"Withered Dark Claymore",
 			"Warped Aspect of the Void",
 			"Dungeonbreaker",
-			"Heroic ⚚ Bonzo Staff",
+			"⚚ Heroic Bonzo Staff",
 			"Infinityboom TNT",
 			"Infinileap",
 			// Row 2: situational weapons and the pearls.
-			"Heroic ⚚ Ice Spray Wand",
-			"Precise ⚚ Last Breath",
+			"⚚ Heroic Ice Spray Wand",
+			"⚚ Precise Last Breath",
 			"Withered Ragnarοck Axe",   // Greek omicron, matching ClassKits - see the note above
 			"Suspicious Axe of the Shredded",
 			"Withered Flaming Flay",
@@ -245,8 +253,8 @@ public final class Catalog {
 			"Gyrokinetic Wand",
 			"Tactical Insertion",
 			"Pitchin' Rod of the Sea",
-			"Ancient ⚚ Spirit Mask",
-			"Ancient ⚚ Bonzo's Mask",
+			"⚚ Ancient Spirit Mask",
+			"⚚ Ancient Bonzo's Mask",
 			"Ancient Diamond Necron Head",
 			"Ancient Necron's Chestplate",
 			"Ancient Necron's Leggings",
@@ -269,9 +277,11 @@ public final class Catalog {
 			"Renowned Thermodynamic Chestplate",
 			"Renowned Thermodynamic Leggings",
 			"Renowned Thermodynamic Boots",
-			"Heroic ⚚ Spirit Sceptre",
+			"⚚ Heroic Spirit Sceptre",
 			"Precise Death Bow",
-			"Gravity Talisman");
+			"Gravity Talisman",
+			// Row 6: the other talisman.
+			"Autostep Talisman");
 
 	/**
 	 * Boot self-check of the three places an item's identity is written, called from {@code M7.onEnable} before

@@ -25,7 +25,12 @@ public final class SpiritMask implements Wearable {
 
 	@Override
 	public String baseName() {
-		return "⚚ Spirit Mask";
+		return "Spirit Mask";
+	}
+
+	@Override
+	public boolean fragged() {
+		return true;
 	}
 
 	@Override

@@ -2,6 +2,7 @@ package plugin;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import items.util.AutostepTalisman;
 import items.util.GravityTalisman;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -16,6 +17,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -27,6 +29,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -38,12 +41,58 @@ public final class Talismans {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Map<UUID, Prefs> CACHE = new HashMap<>();
 	private static final Map<UUID, Boolean> GRAVITY_ON = new HashMap<>();
+	private static final Map<UUID, Autostep> AUTOSTEP_ON = new HashMap<>();
 	private static final Map<UUID, Integer> LAST_TOGGLE = new HashMap<>();
 	private static BukkitTask task;
 
+	/** Autostep Talisman setting, in cycle order. {@link #id} is what the file stores; the network mirrors it. */
+	public enum Autostep {
+		ON("on", "On"),
+		SNEAK("sneak", "Off When Sneaking"),
+		OFF("off", "Off");
+
+		public final String id;
+		public final String displayName;
+
+		Autostep(String id, String displayName) {
+			this.id = id;
+			this.displayName = displayName;
+		}
+
+		/** Null if unknown. {@code true}/{@code false} are the old boolean files. */
+		public static Autostep parse(String s) {
+			if(s == null) return null;
+			return switch(s.toLowerCase(Locale.ROOT)) {
+				case "on", "true", "enabled", "yes" -> ON;
+				case "sneak", "offwhensneaking", "off_when_sneaking", "sneaking" -> SNEAK;
+				case "off", "false", "disabled", "no" -> OFF;
+				default -> null;
+			};
+		}
+
+		public Autostep next() {
+			return values()[(ordinal() + 1) % values().length];
+		}
+
+		public Autostep previous() {
+			return values()[(ordinal() + values().length - 1) % values().length];
+		}
+
+		/** Step height 1.2 right now. */
+		public boolean steps(boolean sneaking) {
+			return this == ON || (this == SNEAK && !sneaking);
+		}
+	}
+
+	/** {@code autostep} is a string ({@link Autostep#id}); Gson reads an old boolean file's {@code true}/{@code false} into it. */
 	private static final class Prefs {
-		boolean autostep;
+		String autostep;
 		boolean gravity;
+
+		Autostep autostep() {
+			Autostep a = Autostep.parse(autostep);
+			return a == null ? Autostep.OFF : a;
+		}
 	}
 
 	public static final Listener LISTENER = new Listener() {
@@ -52,15 +101,25 @@ public final class Talismans {
 			UUID id = e.getPlayer().getUniqueId();
 			CACHE.remove(id);
 			GRAVITY_ON.remove(id);
+			AUTOSTEP_ON.remove(id);
 			LAST_TOGGLE.remove(id);
+		}
+
+		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+		public void onSneak(PlayerToggleSneakEvent e) {
+			apply(e.getPlayer(), e.isSneaking());
 		}
 
 		@EventHandler(priority = EventPriority.LOWEST)
 		public void onInteract(PlayerInteractEvent e) {
 			if(e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-			if(!GravityTalisman.INSTANCE.matches(e.getItem())) return;
-			e.setCancelled(true);
-			toggleGravity(e.getPlayer());
+			if(GravityTalisman.INSTANCE.matches(e.getItem())) {
+				e.setCancelled(true);
+				toggleGravity(e.getPlayer());
+			} else if(AutostepTalisman.INSTANCE.matches(e.getItem())) {
+				e.setCancelled(true);
+				cycleAutostep(e.getPlayer());
+			}
 		}
 
 		@EventHandler(priority = EventPriority.LOWEST)
@@ -69,14 +128,22 @@ public final class Talismans {
 			if(!(e.getWhoClicked() instanceof Player p)) return;
 			ItemStack cursor = e.getCursor();
 			if(cursor != null && !cursor.getType().isAir()) return;
-			if(!GravityTalisman.INSTANCE.matches(e.getCurrentItem())) return;
-			e.setCancelled(true);
-			toggleGravity(p);
+			if(GravityTalisman.INSTANCE.matches(e.getCurrentItem())) {
+				e.setCancelled(true);
+				toggleGravity(p);
+			} else if(AutostepTalisman.INSTANCE.matches(e.getCurrentItem())) {
+				e.setCancelled(true);
+				cycleAutostep(p);
+			}
 		}
 	};
 
-	public static boolean autostep(Player p) {
-		return prefs(p.getUniqueId()).autostep;
+	public static Autostep autostep(Player p) {
+		return prefs(p.getUniqueId()).autostep();
+	}
+
+	public static Autostep autostepOn(Player p) {
+		return AUTOSTEP_ON.computeIfAbsent(p.getUniqueId(), id -> prefs(id).autostep());
 	}
 
 	public static boolean gravity(Player p) {
@@ -87,10 +154,11 @@ public final class Talismans {
 		return GRAVITY_ON.computeIfAbsent(p.getUniqueId(), id -> prefs(id).gravity);
 	}
 
-	public static void setAutostep(Player p, boolean on) {
+	public static void setAutostep(Player p, Autostep a) {
 		Prefs prefs = prefs(p.getUniqueId());
-		prefs.autostep = on;
+		prefs.autostep = a.id;
 		save(p.getUniqueId(), prefs);
+		AUTOSTEP_ON.put(p.getUniqueId(), a);
 		apply(p);
 	}
 
@@ -102,14 +170,34 @@ public final class Talismans {
 		apply(p);
 	}
 
-	public static void resetGravityToSettings() {
-		for(Player p : Bukkit.getOnlinePlayers()) GRAVITY_ON.put(p.getUniqueId(), prefs(p.getUniqueId()).gravity);
+	public static void resetToSettings() {
+		for(Player p : Bukkit.getOnlinePlayers()) {
+			Prefs prefs = prefs(p.getUniqueId());
+			GRAVITY_ON.put(p.getUniqueId(), prefs.gravity);
+			AUTOSTEP_ON.put(p.getUniqueId(), prefs.autostep());
+		}
+	}
+
+	private static boolean sameTick(Player p) {
+		int tick = Bukkit.getCurrentTick();
+		Integer last = LAST_TOGGLE.put(p.getUniqueId(), tick);
+		return last != null && last == tick;
+	}
+
+	private static void cycleAutostep(Player p) {
+		if(sameTick(p)) return;
+		Autostep a = autostepOn(p).next();
+		AUTOSTEP_ON.put(p.getUniqueId(), a);
+		apply(p);
+		p.sendMessage(Utils.msg(switch(a) {
+			case ON -> "<green>Autostep Talisman: ON <dark_gray>(step height " + STEP_HEIGHT + ")";
+			case SNEAK -> "<yellow>Autostep Talisman: OFF WHEN SNEAKING";
+			case OFF -> "<red>Autostep Talisman: OFF <dark_gray>(vanilla step height)";
+		}));
 	}
 
 	private static void toggleGravity(Player p) {
-		int tick = Bukkit.getCurrentTick();
-		Integer last = LAST_TOGGLE.put(p.getUniqueId(), tick);
-		if(last != null && last == tick) return;
+		if(sameTick(p)) return;
 		boolean on = !gravityOn(p);
 		GRAVITY_ON.put(p.getUniqueId(), on);
 		apply(p);
@@ -133,21 +221,34 @@ public final class Talismans {
 		}
 		CACHE.clear();
 		GRAVITY_ON.clear();
+		AUTOSTEP_ON.clear();
 		LAST_TOGGLE.clear();
 	}
 
 	private static void apply(Player p) {
-		Prefs prefs = prefs(p.getUniqueId());
+		apply(p, p.isSneaking());
+	}
+
+	/** {@code sneaking} from the sneak event, which fires before {@link Player#isSneaking()} changes. */
+	private static void apply(Player p, boolean sneaking) {
 		boolean gravity = gravityOn(p);
-		setBase(p, Attribute.STEP_HEIGHT, prefs.autostep ? STEP_HEIGHT : null);
+		Autostep autostep = autostepOn(p);
+		setBase(p, Attribute.STEP_HEIGHT, autostep.steps(sneaking) ? STEP_HEIGHT : null);
 		setBase(p, Attribute.GRAVITY, gravity ? GRAVITY : null);
 		org.bukkit.inventory.PlayerInventory inv = p.getInventory();
 		for(int i = 0; i < inv.getSize(); i++) {
 			ItemStack it = inv.getItem(i);
-			if(it != null && it.getType() == GravityTalisman.INSTANCE.material() && GravityTalisman.INSTANCE.showState(it, gravity)) inv.setItem(i, it);
+			if(showState(it, gravity, autostep)) inv.setItem(i, it);
 		}
 		ItemStack cursor = p.getItemOnCursor();
-		if(cursor.getType() == GravityTalisman.INSTANCE.material() && GravityTalisman.INSTANCE.showState(cursor, gravity)) p.setItemOnCursor(cursor);
+		if(showState(cursor, gravity, autostep)) p.setItemOnCursor(cursor);
+	}
+
+	private static boolean showState(ItemStack it, boolean gravity, Autostep autostep) {
+		if(it == null) return false;
+		if(it.getType() == GravityTalisman.INSTANCE.material()) return GravityTalisman.INSTANCE.showState(it, gravity);
+		if(it.getType() == AutostepTalisman.INSTANCE.material()) return AutostepTalisman.INSTANCE.showState(it, autostep);
+		return false;
 	}
 
 	private static void setBase(Player p, Attribute attribute, Double value) {

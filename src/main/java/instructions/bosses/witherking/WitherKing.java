@@ -380,9 +380,6 @@ public class WitherKing {
 			witherKing.setHealth(5);
 			witherKing.addScoreboardTag("TASWither");
 			witherKing.addScoreboardTag("TASWitherKing");
-			// That tag IS MobStats.witherKingPhaseActive: Pet.forPlayer moves Archer and Berserk to the Ender Dragon,
-			// so their Chimera lore still shows the Golden Dragon's. The refresh is deferred and skips unchanged pets.
-			for(Player pl : Bukkit.getOnlinePlayers()) damage.StatLore.refreshChimeraLore(pl);
 			WitherActions.setWitherArmor(witherKing, true);
 			startWitherKingGrowth();
 

@@ -4,6 +4,7 @@ import damage.Difficulty;
 import damage.Mayor;
 import plugin.BadBonzo;
 import plugin.BatBug;
+import plugin.ChimeraBows;
 import plugin.WatcherFix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One-row <b>M7 Settings</b> menu behind bare {@code /dungeonsettings}: difficulty, mayor, Fix Watcher Bug, Bad Bonzo and Bat Bug, one
+ * One-row <b>M7 Settings</b> menu behind bare {@code /dungeonsettings}: difficulty, mayor, Fix Watcher Bug, Bad Bonzo, Bat Bug and Chimera Bows, one
  * button each; lore lists every value with the active one bold, each click steps to the next.
  *
  * <p><b>Standalone only.</b> On the network these are party settings (they ride the practice request so a
@@ -39,7 +40,7 @@ import java.util.UUID;
  */
 public final class SettingsMenu implements Listener {
 	private static final int DIFFICULTY_SLOT = 0, MAYOR_SLOT = 1, WATCHER_FIX_SLOT = 2, BAD_BONZO_SLOT = 3, BAT_BUG_SLOT = 4,
-			AUTOSTEP_SLOT = 5, GRAVITY_SLOT = 6;
+			AUTOSTEP_SLOT = 5, GRAVITY_SLOT = 6, CHIMERA_BOWS_SLOT = 7;
 
 	/** On every button so right-click isn't a secret. */
 	private static final String CYCLE_HINT = "<yellow>Click to change <dark_gray>(right-click to go back)";
@@ -109,20 +110,43 @@ public final class SettingsMenu implements Listener {
 		inv.setItem(AUTOSTEP_SLOT, autostepButton(plugin.Talismans.autostep(p)));
 		inv.setItem(GRAVITY_SLOT, gravityButton(plugin.Talismans.gravity(p)));
 
+		List<String> chimeraLore = new ArrayList<>();
+		for(ChimeraBows c : ChimeraBows.values()) chimeraLore.add(option(c == ChimeraBows.current(), colour(c), label(c)));
+		chimeraLore.add("");
+		chimeraLore.add("<gray>Apply Chimera V as the Ultimate");
+		chimeraLore.add("<gray>Enchant to all of your Bows!");
+		chimeraLore.add("<light_purple>Experimental");
+		chimeraLore.add("");
+		chimeraLore.add(CYCLE_HINT);
+		ItemStack chimera = button(Material.BOOK, "<gold>Chimera Bows", chimeraLore);
+		ItemMeta chimeraMeta = chimera.getItemMeta();
+		chimeraMeta.setEnchantmentGlintOverride(true);
+		chimera.setItemMeta(chimeraMeta);
+		inv.setItem(CHIMERA_BOWS_SLOT, chimera);
+
 		p.openInventory(inv);
 	}
 
-	public static ItemStack autostepButton(boolean autostep) {
+	public static ItemStack autostepButton(plugin.Talismans.Autostep autostep) {
 		List<String> autostepLore = new ArrayList<>();
-		autostepLore.add(option(!autostep, "<gray>", "Off"));
-		autostepLore.add(option(autostep, "<gold>", "On"));
+		for(plugin.Talismans.Autostep a : plugin.Talismans.Autostep.values()) {
+			autostepLore.add(option(a == autostep, colour(a), a.displayName));
+		}
 		autostepLore.add("");
 		autostepLore.add("<gray>Step height " + plugin.Talismans.STEP_HEIGHT + " <dark_gray>(vanilla 0.6)");
 		autostepLore.add("<gray>This setting only affects you!");
-		autostepLore.add("<light_purple>Experimental");
+		autostepLore.add("<gray>Use the Autostep Talisman to change this mid-run");
 		autostepLore.add("");
 		autostepLore.add(CYCLE_HINT);
 		return button(Material.RABBIT_FOOT, "<gold>Autostep Talisman", autostepLore);
+	}
+
+	private static String colour(plugin.Talismans.Autostep a) {
+		return switch(a) {
+			case ON -> "<gold>";
+			case SNEAK -> "<yellow>";
+			case OFF -> "<gray>";
+		};
 	}
 
 	public static ItemStack gravityButton(boolean gravity) {
@@ -133,7 +157,6 @@ public final class SettingsMenu implements Listener {
 		gravityLore.add("<gray>Gravity " + plugin.Talismans.GRAVITY + " <dark_gray>(vanilla 0.08)</dark_gray>");
 		gravityLore.add("<gray>This setting only affects you!");
 		gravityLore.add("<gray>Use the Gravity Talisman to toggle this mid-run");
-		gravityLore.add("<light_purple>Experimental");
 		gravityLore.add("");
 		gravityLore.add(CYCLE_HINT);
 		return button(Material.HEAVY_CORE, "<gold>Gravity Talisman", gravityLore);
@@ -160,10 +183,13 @@ public final class SettingsMenu implements Listener {
 			DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle(), p);
 		} else if(e.getRawSlot() == BAT_BUG_SLOT) {
 			DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle(), p);
+		} else if(e.getRawSlot() == CHIMERA_BOWS_SLOT) {
+			DungeonSettings.applyChimeraBows(back ? ChimeraBows.toggleBack() : ChimeraBows.toggle(), p);
 		} else if(e.getRawSlot() == AUTOSTEP_SLOT) {
-			DungeonSettings.applyTalisman(p, true, !plugin.Talismans.autostep(p), false);
+			plugin.Talismans.Autostep now = plugin.Talismans.autostep(p);
+			DungeonSettings.applyAutostep(p, back ? now.previous() : now.next(), false);
 		} else if(e.getRawSlot() == GRAVITY_SLOT) {
-			DungeonSettings.applyTalisman(p, false, !plugin.Talismans.gravity(p), false);
+			DungeonSettings.applyGravity(p, !plugin.Talismans.gravity(p), false);
 		} else {
 			return;
 		}
@@ -218,6 +244,20 @@ public final class SettingsMenu implements Listener {
 		return switch(b) {
 			case OFF -> "<gray>";
 			case ON -> "<gold>";
+		};
+	}
+
+	private static String colour(ChimeraBows c) {
+		return switch(c) {
+			case OFF -> "<gray>";
+			case ON -> "<gold>";
+		};
+	}
+
+	static String label(ChimeraBows c) {
+		return switch(c) {
+			case OFF -> "Off";
+			case ON -> "On";
 		};
 	}
 

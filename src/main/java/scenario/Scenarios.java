@@ -119,7 +119,7 @@ public final class Scenarios {
 		stage();
 		Goldor.INSTANCE.forceEndPhase();
 		pets.Pets.applyStartingPets();
-		plugin.Talismans.resetGravityToSettings();
+		plugin.Talismans.resetToSettings();
 		// 0 = no countdown at all (countdownThenRun starts it now, silently).
 		int ticks = Math.max(0, countdown);
 		listeners.OutOfBounds.schedulePreRunReturns(t.spawn(w), ticks);
@@ -264,7 +264,8 @@ public final class Scenarios {
 			players.add(new ScenarioCompleteEvent.Member(p.getUniqueId().toString(), p.getName()));
 		}
 		Bukkit.getPluginManager().callEvent(new ScenarioCompleteEvent(new ScenarioCompleteEvent.Result(type.id(), requirements,
-				success, reason, startTick < 0 ? null : elapsed(), damage.Difficulty.current().id(), players)));
+				success, reason, startTick < 0 ? null : elapsed(), damage.Difficulty.current().id(), players,
+				plugin.ChimeraBows.enabled())));
 	}
 
 	/** Forget the scenario. From {@code Practice.prepareRun} and {@code Practice.endPractice}. */

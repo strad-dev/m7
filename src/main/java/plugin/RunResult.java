@@ -65,6 +65,9 @@ public final class RunResult {
 	 */
 	public boolean batBug;
 
+	/** Run had Chimera Bows on ({@code plugin/ChimeraBows}). The network's {@code Leaderboards.submit} posts it nowhere. */
+	public boolean chimeraBows;
+
 	/** {@link Utils#runTick()} at completion. */
 	public int runTicks;
 
@@ -129,6 +132,7 @@ public final class RunResult {
 		r.mayor = damage.Mayor.current().id();
 		r.watcherFix = WatcherFix.enabled();
 		r.batBug = BatBug.enabled();
+		r.chimeraBows = ChimeraBows.enabled();
 		r.runTicks = Utils.runTick();
 		r.phaseDurations = WitherActions.phaseDurations();
 		r.splitEnds = WitherActions.splitEnds();

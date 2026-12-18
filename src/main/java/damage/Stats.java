@@ -87,7 +87,7 @@ public final class Stats {
 		if(p == null) return out;
 		DungeonClass clazz = DungeonClass.of(p);
 		boolean solo = DungeonClass.isSoloOnClass(p);
-		Pet pet = Pet.forPlayer(p, path);
+		Pet pet = Pet.forPlayer(p);
 		PlayerInventory inv = p.getInventory();
 
 		if(weapon != null) put(out, "weapon", weapon.stats(pet));
@@ -114,7 +114,7 @@ public final class Stats {
 
 		// Stat stage, per WHOLE stat: the full sum gets multiplied, not just the profile half.
 		StatBlock staged = StatBlock.EMPTY;
-		Pet pet = Pet.forPlayer(p, path);
+		Pet pet = Pet.forPlayer(p);
 		for(Stat stat : Stat.values()) {
 			double value = sum.get(stat)
 					* (1.0 + Profile.additivePercent(p, stat, pet) / 100.0)

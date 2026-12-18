@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
  * vanilla potion, and it keeps applying after the axe leaves the hand; casting then swapping is the point.
  * <p>
  * Hypixel's gate is "take no damage for 3 seconds", impossible with invulnerable players (§4). Stand-in: keep the axe
- * in the main hand for 3s ({@code items.combat.RagnarockAxe.ragWindup}), a deliberate substitution.
+ * in the main hand for 3s, a deliberate substitution.
  */
 public final class RagnarockBuff {
 	private RagnarockBuff() {}

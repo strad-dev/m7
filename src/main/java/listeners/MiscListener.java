@@ -198,14 +198,6 @@ public class MiscListener implements Listener {
 			} else if(e.getHitEntity() != null) {
 				// Resolve EnderDragonPart to its parent EnderDragon (EnderDragonPart is not a LivingEntity)
 				Entity rawHit = e.getHitEntity();
-
-				// Phase through falling blocks. They're legal arrow targets, so a Gyrokinetic Wand's 64-block swarm
-				// eats a pierce level per block (pierce 4 dies after 5). Cancelling before onHitEntity keeps the pierce.
-				if(rawHit instanceof FallingBlock && arrow.getScoreboardTags().contains("TerminatorArrow")) {
-					e.setCancelled(true);
-					return;
-				}
-
 				LivingEntity hitEntity = rawHit instanceof LivingEntity le ? le
 						: rawHit instanceof EnderDragonPart part ? part.getParent() : null;
 				if(hitEntity == null) return;

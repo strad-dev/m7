@@ -156,14 +156,6 @@ public class ClassKits {
 	}
 
 	/** Wearables identified by sight (no lore ID), via the item registry so a rename can't make one match nothing. */
-	public static boolean isRacingHelmet(ItemStack item) {
-		return RacingHelmet.INSTANCE.matches(item);
-	}
-
-	public static boolean isCowHat(ItemStack item) {
-		return CowHat.INSTANCE.matches(item);
-	}
-
 	public static boolean isSpiritMask(ItemStack item) {
 		return SpiritMask.INSTANCE.matches(item);
 	}

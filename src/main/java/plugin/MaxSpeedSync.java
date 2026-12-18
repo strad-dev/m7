@@ -74,9 +74,7 @@ public final class MaxSpeedSync {
 	/** The sum in the class note. Public so mc-tas-lang's fake helmet swap uses the same formula. */
 	public static int maxSpeed(Player p) {
 		int total = BASE_MAX_SPEED + ALPHA_SHARD;
-		// MELEE is a placeholder, as in StatLore: the assumed table branches on path only after the hat check, and
-		// the Black Cat is the only Max Speed pet. A second one would need a real path here.
-		total += damage.Pet.forPlayer(p, damage.DamagePath.MELEE).maxSpeedBonus();
+		total += damage.Pet.forPlayer(p).maxSpeedBonus();
 		items.Wearable worn = items.ItemRegistry.wearable(p.getInventory().getHelmet());
 		if(worn != null) total += worn.maxSpeedBonus();
 		return total;

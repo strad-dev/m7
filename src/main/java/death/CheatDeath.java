@@ -113,15 +113,8 @@ public final class CheatDeath {
 		return null;
 	}
 
-	/**
-	 * In classic, yes by assumption: {@code damage/Pet.forPlayer}'s table never returns the Phoenix, so a
-	 * mask-less player is taken to have it.
-	 * <p>
-	 * The live modes ({@link damage.Difficulty#manualPets()}) require it summoned: a Phoenix trades the Golden Dragon's
-	 * stats and +250% for this, and giving it free would make that choice meaningless.
-	 */
+	/** Must be summoned: a Phoenix trades the Golden Dragon's stats and +250% for this. */
 	private static boolean phoenixOut(Player p) {
-		if(!damage.Difficulty.manualPets()) return true;
 		return pets.Pets.equippedDamagePet(p) == damage.Pet.PHOENIX;
 	}
 

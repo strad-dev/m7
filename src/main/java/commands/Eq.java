@@ -93,9 +93,7 @@ public class Eq implements CommandExecutor, Listener {
 	/**
 	 * Slot 4: the pet the damage model is using, and Max Speed.
 	 * <p>
-	 * {@code Pet.forPlayer}, not {@code Pets.equipped}: same in realistic, but in classic and Perfect RNG the pet
-	 * is assumed from what the player does and wears, and this menu shows what the model really runs on. It says
-	 * which, so an assumed pet isn't mistaken for a choice.
+	 * {@code Pet.forPlayer}: what the damage model really runs on.
 	 * <p>
 	 * Max Speed is a sum of four terms ({@code plugin/MaxSpeedSync}), one being the pet (Black Cat's +150), so
 	 * "my cat is out but I'm on 450" had no in-game answer before.
@@ -103,9 +101,7 @@ public class Eq implements CommandExecutor, Listener {
 	 * Head is {@code PetType.icon}; only its trailing summon-menu action line is swapped for the two lines below.
 	 */
 	private static ItemStack petItem(Player p) {
-		damage.DungeonClass clazz = damage.DungeonClass.of(p);
-		damage.DamagePath path = clazz.primaryPath();
-		pets.PetType type = pets.PetType.of(damage.Pet.forPlayer(p, path));
+		pets.PetType type = pets.PetType.of(damage.Pet.forPlayer(p));
 		if(type == null) return null; // damage-side pet with no menu twin
 		ItemStack item = type.icon(true, false);
 		ItemMeta meta = item.getItemMeta();
@@ -116,9 +112,7 @@ public class Eq implements CommandExecutor, Listener {
 		if(!out.isEmpty()) out.removeLast(); // "CURRENTLY SUMMONED", which belongs to /pets
 		out.add(Utils.mm("<gray>Max Speed: <white>" + plugin.MaxSpeedSync.maxSpeed(p)));
 		out.add(net.kyori.adventure.text.Component.empty());
-		out.add(Utils.mm(damage.Difficulty.manualPets()
-				? "<dark_gray>Yours, picked in /pets"
-				: "<dark_gray>Assumed from your class, gear and phase"));
+		out.add(Utils.mm("<dark_gray>Yours, picked in /pets"));
 		meta.lore(out);
 		item.setItemMeta(meta);
 		return item;
