@@ -47,7 +47,7 @@ public class LinkedSlots implements Listener {
 		PlayerInventory inv = p.getInventory();
 
 		// SkyBlock-menu lock
-		if(ClassKits.isSkyblockMenu(inv.getItem(MENU_SLOT))) {
+		if(menuItem(inv.getItem(MENU_SLOT))) {
 			boolean clicksMenuSlot = e.getClickedInventory() != null && e.getClickedInventory().equals(inv) && e.getSlot() == MENU_SLOT;
 			boolean numberKeyToMenu = e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() == MENU_SLOT;
 			boolean swapOffhandMenu = e.getClick() == ClickType.SWAP_OFFHAND && e.getClickedInventory() != null
@@ -109,6 +109,11 @@ public class LinkedSlots implements Listener {
 		p.updateInventory();
 	}
 
+	/** The menu star, or the quiver arrow standing in for it. */
+	private static boolean menuItem(ItemStack item) {
+		return ClassKits.isSkyblockMenu(item) || plugin.QuiverArrow.is(item);
+	}
+
 	private static boolean isEmpty(ItemStack item) {
 		return item == null || item.getType() == Material.AIR;
 	}
@@ -116,7 +121,7 @@ public class LinkedSlots implements Listener {
 	@EventHandler
 	public void onInventoryDrag(InventoryDragEvent e) {
 		if(!(e.getWhoClicked() instanceof Player p)) return;
-		if(!ClassKits.isSkyblockMenu(p.getInventory().getItem(MENU_SLOT))) return;
+		if(!menuItem(p.getInventory().getItem(MENU_SLOT))) return;
 		for(int raw : e.getRawSlots()) {
 			Inventory at = e.getView().getInventory(raw);
 			if(at != null && at.equals(p.getInventory()) && e.getView().convertSlot(raw) == MENU_SLOT) {
@@ -130,7 +135,7 @@ public class LinkedSlots implements Listener {
 	public void onDrop(PlayerDropItemEvent e) {
 		ItemStack dropped = e.getItemDrop().getItemStack();
 		// Menu and offhand dungeon map are undroppable.
-		if(ClassKits.isSkyblockMenu(dropped) || DungeonMap.isDungeonMap(dropped)) {
+		if(menuItem(dropped) || DungeonMap.isDungeonMap(dropped)) {
 			e.setCancelled(true);
 		}
 	}
@@ -138,7 +143,7 @@ public class LinkedSlots implements Listener {
 	// F with no inventory open fires this, not InventoryClickEvent: keep the menu and offhand dungeon map in place.
 	@EventHandler
 	public void onSwapHands(PlayerSwapHandItemsEvent e) {
-		if(ClassKits.isSkyblockMenu(e.getMainHandItem()) || ClassKits.isSkyblockMenu(e.getOffHandItem())
+		if(menuItem(e.getMainHandItem()) || menuItem(e.getOffHandItem())
 				|| DungeonMap.isDungeonMap(e.getMainHandItem()) || DungeonMap.isDungeonMap(e.getOffHandItem())) {
 			e.setCancelled(true);
 		}

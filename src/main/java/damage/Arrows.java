@@ -151,6 +151,7 @@ public final class Arrows {
 		ItemDef def = arrow == null ? null : Items.byName(arrow.getPersistentDataContainer()
 				.getOrDefault(WEAPON, PersistentDataType.STRING, ""));
 		if(reported > 0 && def != null && def.flame()) Procs.flame(shooter, target, sbDamage);
+		HydraStrike.onArrowHit(shooter);
 		return reported;
 	}
 

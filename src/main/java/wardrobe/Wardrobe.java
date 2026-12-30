@@ -154,6 +154,7 @@ public final class Wardrobe implements CommandExecutor, Listener {
 		inv.setLeggings(copy(o.armor[2]));
 		inv.setBoots(copy(o.armor[3]));
 		if(o.pet != null) Pets.equip(p, o.pet, null);
+		plugin.KuudraArmor.apply(p);
 		damage.Stats.invalidate(p);
 		p.updateInventory();
 		p.sendMessage(Utils.msg("<green>Equipped wardrobe slot " + (index + 1)));

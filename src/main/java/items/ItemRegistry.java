@@ -57,13 +57,21 @@ public final class ItemRegistry {
 			Infinileap.INSTANCE, SkyblockMenu.INSTANCE, PitchinRod.INSTANCE, GravityTalisman.INSTANCE,
 			AutostepTalisman.INSTANCE);
 
+	/** Looked up like {@link #ALL} but never in the palette: only {@code plugin/KuudraArmor}'s swap hands these out. */
+	public static final List<Item> SWAP_ONLY = List.of(
+			TerrorHelmet.INSTANCE, TerrorChestplate.INSTANCE, TerrorLeggings.INSTANCE, TerrorBoots.INSTANCE,
+			CrimsonHelmet.INSTANCE, CrimsonChestplate.INSTANCE, CrimsonLeggings.INSTANCE, CrimsonBoots.INSTANCE,
+			AuroraHelmet.INSTANCE, AuroraChestplate.INSTANCE, AuroraLeggings.INSTANCE, AuroraBoots.INSTANCE);
+
 	private static final Map<String, Item> BY_LORE_ID = new LinkedHashMap<>();
 	private static final Map<String, Item> BY_NAME = new LinkedHashMap<>();
 	private static final Map<String, ReforgeId> REFORGE_BY_NAME = new LinkedHashMap<>();
 	private static final Map<String, ProjectileItem> BY_PROJECTILE_TAG = new LinkedHashMap<>();
 
 	static {
-		for(Item item : ALL) {
+		List<Item> every = new ArrayList<>(ALL);
+		every.addAll(SWAP_ONLY);
+		for(Item item : every) {
 			if(!item.loreId().isEmpty()) BY_LORE_ID.putIfAbsent(item.loreId(), item);
 			for(ReforgeId reforge : item.reforges()) {
 				BY_NAME.put(item.displayName(reforge), item);

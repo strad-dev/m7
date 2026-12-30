@@ -192,6 +192,7 @@ public final class Terminator implements Bow, AbilityItem {
 	}
 
 	private static void fire(Player p, Location eye) {
+		plugin.QuiverArrow.update(p, p.getInventory().getItemInMainHand());
 		// you don't need arrows
 		p.getInventory().remove(Material.ARROW);
 		p.getInventory().remove(Material.TIPPED_ARROW);
@@ -222,7 +223,7 @@ public final class Terminator implements Bow, AbilityItem {
 		nmsRight.setPos(l.getX(), l.getY(), l.getZ());
 
 		// shoot() sets velocity and rotation
-		float speed = 3.175f;
+		float speed = Bow.arrowSpeed(p, SHORTBOW_SPEED);
 		nmsLeft.shoot(leftDirection.getX(), leftDirection.getY(), leftDirection.getZ(), speed, 0);
 		nmsMiddle.shoot(baseDirection.getX(), baseDirection.getY(), baseDirection.getZ(), speed, 0);
 		nmsRight.shoot(rightDirection.getX(), rightDirection.getY(), rightDirection.getZ(), speed, 0);

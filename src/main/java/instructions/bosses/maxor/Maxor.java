@@ -72,6 +72,8 @@ public final class Maxor extends WitherLord {
 	private boolean stunCapReached;
 	// A ticker, not an event: the plate's powered flag is a level, not an edge.
 	private Runnable plateTicker;
+	// Who was on each pressed plate when the last tick ended. Index 0 left, 1 right.
+	private final List<List<Player>> plateStanders = List.of(new ArrayList<>(), new ArrayList<>());
 
 	// Own ticker, not the laser scan's: that is removed on the stun, and two of three segments outlive it.
 	private Runnable barTicker;
@@ -118,6 +120,7 @@ public final class Maxor extends WitherLord {
 		cancelBarTicker();
 		cancelPlateTicker();
 		removePlatePrompts();
+		plateStanders.forEach(List::clear);
 		CustomBossBar.removeStunIndicator();
 		inStun = false;
 		stunDamageDealt = 0;
@@ -247,8 +250,8 @@ public final class Maxor extends WitherLord {
 	 */
 	private void plateTick() {
 		if(!platesActive) return;
-		if(plateLeftCrystal == null) tryPlate(PLATE_LEFT_X);
-		if(plateRightCrystal == null) tryPlate(PLATE_RIGHT_X);
+		tryPlate(0, PLATE_LEFT_X);
+		tryPlate(1, PLATE_RIGHT_X);
 
 		boolean carried = false;
 		for(Player p : Bukkit.getOnlinePlayers()) {
@@ -322,17 +325,33 @@ public final class Maxor extends WitherLord {
 		return false;
 	}
 
-	/** Places a crystal if that plate is pressed. */
-	private void tryPlate(int plateX) {
-		if(world == null) world = Bukkit.getWorlds().getFirst();
+	/** Places the crystal of whoever ended the last tick on that plate while it was pressed. */
+	private void tryPlate(int idx, int plateX) {
+		for(Player p : plateStanders.get(idx)) {
+			if(p.isOnline() && placeAtPlate(p, plateX)) return;
+		}
+	}
+
+	/**
+	 * End of tick, from {@code MiscListener}. Vanilla presses plates in the player tick, and the next movement packet
+	 * lands before {@link #plateTick}: looking the holder up there missed anyone running across.
+	 */
+	public void recordPlateStanders() {
+		if(plateTicker == null || !platesActive) return;
+		recordPlateStanders(0, PLATE_LEFT_X);
+		recordPlateStanders(1, PLATE_RIGHT_X);
+	}
+
+	private void recordPlateStanders(int idx, int plateX) {
+		List<Player> standers = plateStanders.get(idx);
+		standers.clear();
 		if(!(world.getBlockAt(plateX, PLATE_Y, PLATE_Z).getBlockData() instanceof Powerable plate)) return;
 		if(!plate.isPowered()) return;
 
-		// The flag doesn't say who pressed it, so look up who is in the plate's block. Not a gate: no holder there
-		// just places nothing this tick.
+		// The flag doesn't say who pressed it, so look up who is in the plate's block.
 		BoundingBox column = new BoundingBox(plateX, PLATE_Y, PLATE_Z, plateX + 1, PLATE_Y + 1, PLATE_Z + 1);
 		for(Entity e : world.getNearbyEntities(column)) {
-			if(e instanceof Player p && placeAtPlate(p, plateX)) return;
+			if(e instanceof Player p) standers.add(p);
 		}
 	}
 

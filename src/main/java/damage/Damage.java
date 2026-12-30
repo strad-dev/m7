@@ -77,6 +77,8 @@ public final class Damage {
 	private static final double DOMINANCE = 15;
 	private static final double COMBAT_60 = 210;
 	private static final double RING_OF_LOVE = 100;
+	/** Realistic rolls Ring of Love per hit; the other modes assume it always procs. */
+	private static final double RING_OF_LOVE_CHANCE_REALISTIC = 0.01;
 	private static final double DRACONIC_ARTIFACT = 5;
 
 	// ===================== §7 damage-level multiplicative sources =====================
@@ -304,6 +306,13 @@ public final class Damage {
 		return base * strength * critDamage;
 	}
 
+	private static final Map<java.util.UUID, Double> LAST_MELEE_ADDITIVE = new java.util.HashMap<>();
+
+	/** Additive percent of the player's last melee hit, for Dominus's swipe. 0 if none yet. */
+	public static double lastMeleeAdditive(Player p) {
+		return p == null ? 0 : LAST_MELEE_ADDITIVE.getOrDefault(p.getUniqueId(), 0.0);
+	}
+
 	/** Damage-level stage: one additive factor, then the multiplicative product. */
 	private static double finish(Player p, LivingEntity target, DamagePath path, ItemDef weapon, double core, BowContext bow, Breakdown b) {
 		return finish(p, target, path, weapon, core, bow, b, true);
@@ -313,6 +322,7 @@ public final class Damage {
 	private static double finish(Player p, LivingEntity target, DamagePath path, ItemDef weapon, double core, BowContext bow, Breakdown b, boolean weaponEnchants) {
 		if(target == null || core <= 0) return 0;
 		double additive = additivePercent(p, target, path, weapon, bow, weaponEnchants);
+		if(path == DamagePath.MELEE && p != null) LAST_MELEE_ADDITIVE.put(p.getUniqueId(), additive);
 		double multiplicative = multiplicative(p, target, path, weapon);
 		double total = core * (1.0 + additive / 100.0) * multiplicative;
 		if(b != null) {
@@ -337,9 +347,14 @@ public final class Damage {
 
 		// --- always on ---
 		sum += COMBAT_60;
-		sum += RING_OF_LOVE;                       // assumed always procs
+		if(Difficulty.current() != Difficulty.REALISTIC
+				|| java.util.concurrent.ThreadLocalRandom.current().nextDouble() < RING_OF_LOVE_CHANCE_REALISTIC) {
+			sum += RING_OF_LOVE;
+		}
 		sum += DOMINANCE;                          // assumed always (full health)
 		if(MobStats.isElite(target)) sum += ELITE;
+		if(path == DamagePath.BOW) sum += HydraStrike.damagePercent(p);
+		if(path == DamagePath.MELEE) sum += Dominus.damagePercent(p);
 		sum += CombatState.comboAdditive(p);
 		for(MobType t : types) if(t.hasRuler()) sum += RULER;
 		if(target instanceof EnderDragon) sum += DRACONIC_ARTIFACT;

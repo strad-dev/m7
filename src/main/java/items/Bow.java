@@ -43,8 +43,16 @@ public interface Bow extends Item {
 	double ARCHER_BONUS_SHARE = 1.0;
 	List<Integer> ARCHER_BONUS_DELAYS = List.of(5, 10);
 
-	/** Bonus arrow speed off a SHORTBOW. A drawn bow reuses its primary's speed. */
-	float SHORTBOW_SPEED = 3.175f;
+	/** A shortbow's middle arrow: a full-draw vanilla arrow. Measured off Hypixel's Terminator, see MAP.md. */
+	float SHORTBOW_SPEED = 3.0f;
+
+	/** Every arrow of a shot leaves at this share of the bow's speed (Hypixel's Terminator sides: exactly 0.99). */
+	double ARROW_SPEED_SHARE = 0.99;
+
+	/** Speed for every arrow of a shot, primary included: {@link #ARROW_SPEED_SHARE} and Hydra Strike. */
+	static float arrowSpeed(Player p, float bowSpeed) {
+		return (float) (bowSpeed * ARROW_SPEED_SHARE * damage.HydraStrike.speedMultiplier(p));
+	}
 
 	default ItemCategory category() {
 		return ItemCategory.RANGED;
@@ -83,7 +91,7 @@ public interface Bow extends Item {
 	 */
 	default void onShoot(Player p, ItemStack bow, Arrow primary, double charge) {
 		Location aimFrom = p.getEyeLocation().clone();
-		float speed = (float) primary.getVelocity().length();
+		float speed = arrowSpeed(p, (float) primary.getVelocity().length());
 		primary.setVelocity(aimFrom.getDirection().multiply(speed));
 		for(String tag : arrowTags()) primary.addScoreboardTag(tag);
 		primary.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
@@ -109,8 +117,18 @@ public interface Bow extends Item {
 		return false;
 	}
 
-	/** Duplex arrow unless the bow runs Swarm (Death Bow) or Chimera Bows, plus the two Archer arrows for an Archer. */
+	/**
+	 * Two Hydra Strike side arrows at max stacks ({@code damage/HydraStrike}), Duplex arrow unless the bow runs Swarm
+	 * (Death Bow) or Chimera Bows, plus the two Archer arrows for an Archer.
+	 */
 	default void fireBonusArrows(Player p, Location aimFrom, ItemStack bow, float speed, double charge) {
+		if(damage.HydraStrike.maxed(p)) {
+			for(double yaw : new double[]{-damage.HydraStrike.SIDE_ARROW_YAW, damage.HydraStrike.SIDE_ARROW_YAW}) {
+				Location side = aimFrom.clone();
+				side.setDirection(aimFrom.getDirection().rotateAroundY(Math.toRadians(yaw)));
+				fireBonusArrow(p, side, bow, speed, charge, damage.HydraStrike.SIDE_ARROW_SHARE, false, false);
+			}
+		}
 		ItemDef def = Items.of(bow);
 		if(def == null || def.duplex()) {
 			Utils.scheduleTask(() -> fireBonusArrow(p, aimFrom, bow, speed, charge, DUPLEX_SHARE,

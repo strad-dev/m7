@@ -68,6 +68,9 @@ public final class RunResult {
 	/** Run had Chimera Bows on ({@code plugin/ChimeraBows}). The network's {@code Leaderboards.submit} posts it nowhere. */
 	public boolean chimeraBows;
 
+	/** Run had Dungeonized Kuudra Armor on ({@code plugin/KuudraArmor}). The network's {@code Leaderboards.submit} posts it nowhere. */
+	public boolean kuudraArmor;
+
 	/** {@link Utils#runTick()} at completion. */
 	public int runTicks;
 
@@ -133,6 +136,7 @@ public final class RunResult {
 		r.watcherFix = WatcherFix.enabled();
 		r.batBug = BatBug.enabled();
 		r.chimeraBows = ChimeraBows.enabled();
+		r.kuudraArmor = KuudraArmor.enabled();
 		r.runTicks = Utils.runTick();
 		r.phaseDurations = WitherActions.phaseDurations();
 		r.splitEnds = WitherActions.splitEnds();

@@ -2,9 +2,12 @@ package nms;
 
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
 import listeners.CustomItems;
 import listeners.GoldorListener;
+import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.*;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -14,17 +17,47 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.EquipmentSlot;
 import plugin.M7;
+import plugin.QuiverArrow;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class PlayerPacketInterceptor extends ChannelDuplexHandler {
 	private final Player player;
 	private boolean afterClick;
+	/** {@code LivingEntity.DATA_LIVING_ENTITY_FLAGS} (protected): {@code Entity} defines 0 to 7. Bit 0 is "using item". */
+	private static final int LIVING_FLAGS_ID = 8;
+	private final UseEcho useEcho = new UseEcho();
 
 	public PlayerPacketInterceptor(Player player) {
 		this.player = player;
 	}
 
 	@Override
+	public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+		if(msg instanceof ClientboundSetEntityDataPacket pkt && pkt.id() == player.getEntityId()) {
+			List<SynchedEntityData.DataValue<?>> kept = new ArrayList<>(pkt.packedItems());
+			if(kept.removeIf(v -> v.id() == LIVING_FLAGS_ID && v.value() instanceof Byte flags && useEcho.swallows((flags & 1) != 0))) {
+				if(kept.isEmpty()) {
+					promise.trySuccess();
+					return;
+				}
+				msg = new ClientboundSetEntityDataPacket(pkt.id(), kept);
+			}
+		}
+		super.write(ctx, msg, promise);
+	}
+
+	@Override
 	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+		if(msg instanceof ServerboundPongPacket pong) QuiverArrow.onPong(player.getUniqueId(), pong.getId());
+		if(msg instanceof ServerboundUseItemPacket use && use.hand() == InteractionHand.MAIN_HAND
+				|| msg instanceof ServerboundUseItemOnPacket useOn && useOn.hand() == InteractionHand.MAIN_HAND) {
+			useEcho.clicked(QuiverArrow.clientHas(player.getUniqueId()));
+		} else if(msg instanceof ServerboundSetCarriedItemPacket || msg instanceof ServerboundPlayerActionPacket act
+				&& act.getAction() == ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM) {
+			useEcho.released();
+		}
 		boolean trailing = afterClick && msg instanceof ServerboundUseItemPacket;
 		afterClick = msg instanceof ServerboundInteractPacket
 				|| (msg instanceof ServerboundUseItemOnPacket on && on.hand() == InteractionHand.MAIN_HAND);
@@ -92,7 +125,8 @@ public class PlayerPacketInterceptor extends ChannelDuplexHandler {
 			MinecraftServer.getServer().execute(() -> {
 				CustomItems.handleCustomItems(null, EquipmentSlot.HAND, player.getInventory().getItemInMainHand(), Action.LEFT_CLICK_AIR, player);
 				net.minecraft.world.entity.Entity target =
-						((org.bukkit.craftbukkit.CraftWorld) player.getWorld()).getHandle().getEntity(targetId);
+						((org.bukkit.craftbukkit.CraftWorld) player.getWorld()).getHandle().getEntityOrPart(targetId);
+				if(target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part) target = part.parentMob;
 				if(target != null) CustomItems.meleeAttack(player, target.getBukkitEntity());
 			});
 		}

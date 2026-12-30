@@ -5,10 +5,13 @@ import damage.Mayor;
 import plugin.BadBonzo;
 import plugin.BatBug;
 import plugin.ChimeraBows;
+import plugin.DungeonbreakerBug;
+import plugin.KuudraArmor;
 import plugin.WatcherFix;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,6 +22,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jspecify.annotations.NonNull;
 import plugin.Menus;
@@ -29,8 +33,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One-row <b>M7 Settings</b> menu behind bare {@code /dungeonsettings}: difficulty, mayor, Fix Watcher Bug, Bad Bonzo, Bat Bug and Chimera Bows, one
- * button each; lore lists every value with the active one bold, each click steps to the next.
+ * One-row <b>M7 Settings</b> menu behind bare {@code /dungeonsettings}: difficulty, mayor, the two talismans, and an
+ * Experimental Options submenu (Fix Watcher Bug, Bat Bug, Chimera Bows, Dungeonbreaker Bug, Dungeonized Kuudra Armor, Bad
+ * Bonzo). One button each; lore lists every value with the active one bold, each click steps to the next.
  *
  * <p><b>Standalone only.</b> On the network these are party settings (they ride the practice request so a
  * party can't be mixed-mode) and the lobby has its own copy of this menu. This one flips server-wide globals,
@@ -39,8 +44,12 @@ import java.util.UUID;
  * text form works either way; the network gates it to admins (see {@code M7Bridge}).
  */
 public final class SettingsMenu implements Listener {
-	private static final int DIFFICULTY_SLOT = 0, MAYOR_SLOT = 1, WATCHER_FIX_SLOT = 2, BAD_BONZO_SLOT = 3, BAT_BUG_SLOT = 4,
-			AUTOSTEP_SLOT = 5, GRAVITY_SLOT = 6, CHIMERA_BOWS_SLOT = 7;
+	private static final int DIFFICULTY_SLOT = 0, MAYOR_SLOT = 1, AUTOSTEP_SLOT = 2, GRAVITY_SLOT = 3, EXPERIMENTAL_SLOT = 8;
+	/** Experimental Options submenu. */
+	private static final int WATCHER_FIX_SLOT = 0, BAT_BUG_SLOT = 1, CHIMERA_BOWS_SLOT = 2, DUNGEONBREAKER_BUG_SLOT = 3,
+			KUUDRA_ARMOR_SLOT = 4, BAD_BONZO_SLOT = 5, BACK_SLOT = 8;
+	/** Dungeonized Kuudra Armor button's dye. */
+	private static final Color KUUDRA_ARMOR_COLOUR = Color.fromRGB(0x3E05AF);
 
 	/** On every button so right-click isn't a secret. */
 	private static final String CYCLE_HINT = "<yellow>Click to change <dark_gray>(right-click to go back)";
@@ -59,7 +68,7 @@ public final class SettingsMenu implements Listener {
 	}
 
 	public void open(Player p) {
-		Holder h = new Holder();
+		Holder h = new Holder(false);
 		Inventory inv = Bukkit.createInventory(h, 9, Utils.msg("<dark_gray>M7 Settings"));
 		h.inv = inv;
 
@@ -76,8 +85,23 @@ public final class SettingsMenu implements Listener {
 		mayorLore.add(CYCLE_HINT);
 		inv.setItem(MAYOR_SLOT, mayorHead(mayorLore));
 
+		inv.setItem(AUTOSTEP_SLOT, autostepButton(plugin.Talismans.autostep(p)));
+		inv.setItem(GRAVITY_SLOT, gravityButton(plugin.Talismans.gravity(p)));
+
+		inv.setItem(EXPERIMENTAL_SLOT, button(Material.TEST_INSTANCE_BLOCK, "<light_purple>Experimental Options",
+				List.of("<gray>Miscellaneous settings that may", "<gray>drastically change the run.", "", "<yellow>Click to open")));
+
+		p.openInventory(inv);
+	}
+
+	/** The Experimental Options submenu, Back to {@link #open}. */
+	public void openExperimental(Player p) {
+		Holder h = new Holder(true);
+		Inventory inv = Bukkit.createInventory(h, 9, Utils.msg("<dark_gray>Experimental Options"));
+		h.inv = inv;
+
 		List<String> fixLore = new ArrayList<>();
-		for(WatcherFix w : WatcherFix.values()) fixLore.add(option(w == WatcherFix.current(), colour(w), label(w)));
+		for(WatcherFix w : WatcherFix.values()) fixLore.add(option(w == WatcherFix.current(), onOffColour(w == WatcherFix.ON), label(w)));
 		fixLore.add("");
 		fixLore.add("<gray>Watcher continues spawning mobs 3s");
 		fixLore.add("<gray>after returning to the center,");
@@ -86,19 +110,8 @@ public final class SettingsMenu implements Listener {
 		fixLore.add(CYCLE_HINT);
 		inv.setItem(WATCHER_FIX_SLOT, button(Material.SMITHING_TABLE, "<gold>Fix Watcher Bug", fixLore));
 
-		List<String> bonzoLore = new ArrayList<>();
-		for(BadBonzo b : BadBonzo.values()) bonzoLore.add(option(b == BadBonzo.current(), colour(b), label(b)));
-		bonzoLore.add("");
-		bonzoLore.add("<gray>This should make Bonzo Staff behave closer");
-		bonzoLore.add("<gray>to actual Hypixel, but I think Hypixel's");
-		bonzoLore.add("<gray>implementation is bullshit.");
-		bonzoLore.add("<light_purple>Experimental");
-		bonzoLore.add("");
-		bonzoLore.add(CYCLE_HINT);
-		inv.setItem(BAD_BONZO_SLOT, button(Material.BREEZE_ROD, "<gold>Bad Bonzo", bonzoLore));
-
 		List<String> batLore = new ArrayList<>();
-		for(BatBug b : BatBug.values()) batLore.add(option(b == BatBug.current(), colour(b), label(b)));
+		for(BatBug b : BatBug.values()) batLore.add(option(b == BatBug.current(), onOffColour(b == BatBug.ON), label(b)));
 		batLore.add("");
 		batLore.add(BatBug.enabled() ? "<gray>First bat killed by each player" : "<gray>First bat killed by any player");
 		batLore.add("<gray>grants +1 score");
@@ -107,11 +120,8 @@ public final class SettingsMenu implements Listener {
 		batLore.add(CYCLE_HINT);
 		inv.setItem(BAT_BUG_SLOT, button(Material.BAT_SPAWN_EGG, "<gold>Bat Bug", batLore));
 
-		inv.setItem(AUTOSTEP_SLOT, autostepButton(plugin.Talismans.autostep(p)));
-		inv.setItem(GRAVITY_SLOT, gravityButton(plugin.Talismans.gravity(p)));
-
 		List<String> chimeraLore = new ArrayList<>();
-		for(ChimeraBows c : ChimeraBows.values()) chimeraLore.add(option(c == ChimeraBows.current(), colour(c), label(c)));
+		for(ChimeraBows c : ChimeraBows.values()) chimeraLore.add(option(c == ChimeraBows.current(), onOffColour(c == ChimeraBows.ON), label(c)));
 		chimeraLore.add("");
 		chimeraLore.add("<gray>Apply Chimera V as the Ultimate");
 		chimeraLore.add("<gray>Enchant to all of your Bows!");
@@ -124,7 +134,54 @@ public final class SettingsMenu implements Listener {
 		chimera.setItemMeta(chimeraMeta);
 		inv.setItem(CHIMERA_BOWS_SLOT, chimera);
 
+		List<String> breakerLore = new ArrayList<>();
+		for(DungeonbreakerBug d : DungeonbreakerBug.values()) breakerLore.add(option(d == DungeonbreakerBug.current(), onOffColour(d == DungeonbreakerBug.ON), label(d)));
+		breakerLore.add("");
+		breakerLore.add("<gray>Make Dungeonbreaker behave more");
+		breakerLore.add("<gray>similar to Hypixel");
+		breakerLore.add("<light_purple>Experimental");
+		breakerLore.add("");
+		breakerLore.add(CYCLE_HINT);
+		inv.setItem(DUNGEONBREAKER_BUG_SLOT, hideAttributes(button(Material.DIAMOND_PICKAXE, "<gold>Dungeonbreaker Bug", breakerLore)));
+
+		List<String> kuudraLore = new ArrayList<>();
+		for(KuudraArmor k : KuudraArmor.values()) kuudraLore.add(option(k == KuudraArmor.current(), k == KuudraArmor.OFF ? "<gray>" : k == KuudraArmor.TERROR ? "<gold>" : "<red>", label(k)));
+		kuudraLore.add("");
+		kuudraLore.add("<gray>Replaces Necron Armor with Terror or");
+		kuudraLore.add("<gray>Crimson, and Storm Armor with Aurora");
+		kuudraLore.add("<light_purple>Experimental");
+		kuudraLore.add("");
+		kuudraLore.add(CYCLE_HINT);
+		ItemStack kuudra = button(Material.LEATHER_CHESTPLATE, "<gold>Dungeonized Kuudra Armor", kuudraLore);
+		if(kuudra.getItemMeta() instanceof LeatherArmorMeta lm) {
+			lm.setColor(KUUDRA_ARMOR_COLOUR);
+			kuudra.setItemMeta(lm);
+		}
+		inv.setItem(KUUDRA_ARMOR_SLOT, hideAttributes(kuudra));
+
+		List<String> bonzoLore = new ArrayList<>();
+		for(BadBonzo b : BadBonzo.values()) bonzoLore.add(option(b == BadBonzo.current(), onOffColour(b == BadBonzo.ON), label(b)));
+		bonzoLore.add("");
+		bonzoLore.add("<gray>This should make Bonzo Staff behave closer");
+		bonzoLore.add("<gray>to actual Hypixel, but I think Hypixel's");
+		bonzoLore.add("<gray>implementation is bullshit.");
+		bonzoLore.add("<light_purple>Experimental");
+		bonzoLore.add("");
+		bonzoLore.add(CYCLE_HINT);
+		inv.setItem(BAD_BONZO_SLOT, button(Material.BREEZE_ROD, "<gold>Bad Bonzo", bonzoLore));
+
+		inv.setItem(BACK_SLOT, button(Material.ARROW, "<green>Go Back", List.of()));
+
 		p.openInventory(inv);
+	}
+
+	/** Drops the tool/armour attribute and dye lines a vanilla icon would add under the lore. */
+	private static ItemStack hideAttributes(ItemStack it) {
+		it.setData(io.papermc.paper.datacomponent.DataComponentTypes.TOOLTIP_DISPLAY,
+				io.papermc.paper.datacomponent.item.TooltipDisplay.tooltipDisplay()
+						.addHiddenComponents(io.papermc.paper.datacomponent.DataComponentTypes.ATTRIBUTE_MODIFIERS,
+								io.papermc.paper.datacomponent.DataComponentTypes.DYED_COLOR));
+		return it;
 	}
 
 	public static ItemStack autostepButton(plugin.Talismans.Autostep autostep) {
@@ -164,7 +221,7 @@ public final class SettingsMenu implements Listener {
 
 	@EventHandler
 	public void onClick(InventoryClickEvent e) {
-		if(!(e.getView().getTopInventory().getHolder() instanceof Holder)) return;
+		if(!(e.getView().getTopInventory().getHolder() instanceof Holder h)) return;
 		if(Menus.ignoreDoubleClick(e)) return;
 		e.setCancelled(true); // read-only row: nothing here is ever picked up
 		if(!(e.getWhoClicked() instanceof Player p)) return;
@@ -173,23 +230,41 @@ public final class SettingsMenu implements Listener {
 		// Broadcasts like the text command: server-wide, so everyone online needs to know. Right-click steps back,
 		// so any of three values is one click away.
 		boolean back = e.isRightClick();
-		if(e.getRawSlot() == DIFFICULTY_SLOT) {
+		int slot = e.getRawSlot();
+		if(h.experimental) {
+			if(slot == WATCHER_FIX_SLOT) {
+				DungeonSettings.applyWatcherFix(back ? WatcherFix.toggleBack() : WatcherFix.toggle(), p);
+			} else if(slot == BAT_BUG_SLOT) {
+				DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle(), p);
+			} else if(slot == CHIMERA_BOWS_SLOT) {
+				DungeonSettings.applyChimeraBows(back ? ChimeraBows.toggleBack() : ChimeraBows.toggle(), p);
+			} else if(slot == DUNGEONBREAKER_BUG_SLOT) {
+				DungeonSettings.applyDungeonbreakerBug(back ? DungeonbreakerBug.toggleBack() : DungeonbreakerBug.toggle(), p);
+			} else if(slot == KUUDRA_ARMOR_SLOT) {
+				DungeonSettings.applyKuudraArmor(back ? KuudraArmor.toggleBack() : KuudraArmor.toggle(), p);
+			} else if(slot == BAD_BONZO_SLOT) {
+				DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle(), p);
+			} else if(slot == BACK_SLOT) {
+				open(p);
+				return;
+			} else {
+				return;
+			}
+			openExperimental(p); // re-render in place, so the new value is under the cursor
+			return;
+		}
+		if(slot == DIFFICULTY_SLOT) {
 			DungeonSettings.applyDifficulty(back ? Difficulty.toggleBack() : Difficulty.toggle(), p);
-		} else if(e.getRawSlot() == MAYOR_SLOT) {
+		} else if(slot == MAYOR_SLOT) {
 			DungeonSettings.applyMayor(back ? Mayor.toggleBack() : Mayor.toggle(), p);
-		} else if(e.getRawSlot() == WATCHER_FIX_SLOT) {
-			DungeonSettings.applyWatcherFix(back ? WatcherFix.toggleBack() : WatcherFix.toggle(), p);
-		} else if(e.getRawSlot() == BAD_BONZO_SLOT) {
-			DungeonSettings.applyBadBonzo(back ? BadBonzo.toggleBack() : BadBonzo.toggle(), p);
-		} else if(e.getRawSlot() == BAT_BUG_SLOT) {
-			DungeonSettings.applyBatBug(back ? BatBug.toggleBack() : BatBug.toggle(), p);
-		} else if(e.getRawSlot() == CHIMERA_BOWS_SLOT) {
-			DungeonSettings.applyChimeraBows(back ? ChimeraBows.toggleBack() : ChimeraBows.toggle(), p);
-		} else if(e.getRawSlot() == AUTOSTEP_SLOT) {
+		} else if(slot == AUTOSTEP_SLOT) {
 			plugin.Talismans.Autostep now = plugin.Talismans.autostep(p);
 			DungeonSettings.applyAutostep(p, back ? now.previous() : now.next(), false);
-		} else if(e.getRawSlot() == GRAVITY_SLOT) {
+		} else if(slot == GRAVITY_SLOT) {
 			DungeonSettings.applyGravity(p, !plugin.Talismans.gravity(p), false);
+		} else if(slot == EXPERIMENTAL_SLOT) {
+			openExperimental(p);
+			return;
 		} else {
 			return;
 		}
@@ -226,31 +301,23 @@ public final class SettingsMenu implements Listener {
 		};
 	}
 
-	private static String colour(WatcherFix w) {
-		return switch(w) {
-			case OFF -> "<gray>";
-			case ON -> "<gold>";
+	/** Every on/off setting: off grey, on gold. */
+	private static String onOffColour(boolean on) {
+		return on ? "<gold>" : "<gray>";
+	}
+
+	static String label(KuudraArmor k) {
+		return switch(k) {
+			case OFF -> "Off";
+			case TERROR -> "On (Necron → Terror)";
+			case CRIMSON -> "On (Necron → Crimson)";
 		};
 	}
 
-	private static String colour(BadBonzo b) {
-		return switch(b) {
-			case OFF -> "<gray>";
-			case ON -> "<gold>";
-		};
-	}
-
-	private static String colour(BatBug b) {
-		return switch(b) {
-			case OFF -> "<gray>";
-			case ON -> "<gold>";
-		};
-	}
-
-	private static String colour(ChimeraBows c) {
-		return switch(c) {
-			case OFF -> "<gray>";
-			case ON -> "<gold>";
+	static String label(DungeonbreakerBug d) {
+		return switch(d) {
+			case OFF -> "Off";
+			case ON -> "On";
 		};
 	}
 
@@ -317,9 +384,14 @@ public final class SettingsMenu implements Listener {
 		return it;
 	}
 
-	/** Marker holder; no state, both values are server-wide globals. */
+	/** Marker holder; which of the two menus. Every value is a server-wide global. */
 	private static final class Holder implements InventoryHolder {
+		final boolean experimental;
 		Inventory inv;
+
+		Holder(boolean experimental) {
+			this.experimental = experimental;
+		}
 
 		@Override
 		public @NonNull Inventory getInventory() {

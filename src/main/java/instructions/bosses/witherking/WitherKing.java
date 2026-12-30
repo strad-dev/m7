@@ -445,7 +445,7 @@ public class WitherKing {
 			dragon.setPersistent(true);
 			dragon.setPersistenceRequired(true);
 			// Formatted, not "1B": Derpy doubles the dragons too.
-			dragon.customName(Utils.msg("<gold><bold>﴾ <red>" + dragonName + "<gold> ﴿ </bold><yellow>"
+			dragon.customName(Utils.msg("<gold><bold>﴾ <red>" + dragonName + "<gold> ﴿ <!bold><yellow>"
 					+ Utils.formatHealthM(damage.MobStats.WITHERED_DRAGON.internalHealth()) + "<red>❤"));
 			dragon.setCustomNameVisible(true);
 			dragon.getAttribute(Attribute.MAX_HEALTH).setBaseValue(damage.MobStats.WITHERED_DRAGON.internalHealth());

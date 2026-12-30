@@ -37,6 +37,15 @@ public final class Scale {
 	/** Stars-only scaling for non-core dungeon stats (§1.0.2), e.g. Ability Damage. 1.81 while the nerf was reverted. */
 	public static final double SB_STAR_MULT = 1.80;
 
+	/**
+	 * Kuudra armour on the core stats (Dungeonized Kuudra Armor, {@code plugin/KuudraArmor}), additive: 15 stars +150%,
+	 * master stars +25%, cata level +485%, General's Medallion +5% = +665%. User's figures.
+	 */
+	public static final double KUUDRA_CORE_MULT = 7.65;
+
+	/** Same for non-core stats (Aurora's Ability Damage): no cata level, so +180%. */
+	public static final double KUUDRA_OTHER_MULT = 2.80;
+
 	/** Boss / mini-boss flat x0.1 on top of defense (§5). Without it the chain is 10x too fast. */
 	public static final double BOSS_RESISTANCE = 0.10;
 

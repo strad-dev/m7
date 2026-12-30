@@ -160,12 +160,16 @@ public final class Dungeonbreaker implements Tool, AbilityItem {
 		for(Player p : Bukkit.getOnlinePlayers()) drawCharges(p);
 	}
 
-	/** Regen ticker, one charge per player every {@code 20 / REGEN_PER_SECOND} ticks. Started from {@code M7}. */
+	/**
+	 * Regen ticker, one charge per player every {@code 20 / REGEN_PER_SECOND} ticks, two with
+	 * {@code plugin/DungeonbreakerBug}. Started from {@code M7}.
+	 */
 	public static void start() {
 		Bukkit.getScheduler().runTaskTimer(M7.getInstance(), () -> {
+			int regen = plugin.DungeonbreakerBug.enabled() ? 2 : 1;
 			for(Player p : Bukkit.getOnlinePlayers()) {
 				int left = charges(p);
-				if(left < MAX_CHARGES) charges.put(p.getUniqueId(), left + 1);
+				if(left < MAX_CHARGES) charges.put(p.getUniqueId(), Math.min(MAX_CHARGES, left + regen));
 				drawCharges(p);
 			}
 		}, 20L / REGEN_PER_SECOND, 20L / REGEN_PER_SECOND);

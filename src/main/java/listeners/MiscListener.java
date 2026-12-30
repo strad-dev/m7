@@ -1,5 +1,6 @@
 package listeners;
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import instructions.Server;
 import instructions.bosses.Watcher;
 import instructions.bosses.WitherActions;
@@ -404,6 +405,11 @@ public class MiscListener implements Listener {
 		if(Maxor.INSTANCE.notEnergyCrystal(crystal)) return;
 		e.setCancelled(true);
 		Maxor.INSTANCE.pickUp(p, crystal);
+	}
+
+	@EventHandler
+	public void onTickEndCrystalPlates(ServerTickEndEvent e) {
+		Maxor.INSTANCE.recordPlateStanders();
 	}
 
 	@EventHandler

@@ -27,6 +27,8 @@ public final class ItemDef {
 	private final boolean chimera;
 	private final boolean swarm;
 	private final double selfMultiplier;
+	private final double coreMult;
+	private final double otherMult;
 	private final boolean shortbow;
 	private final Ability ability;
 
@@ -44,6 +46,8 @@ public final class ItemDef {
 		this.chimera = b.chimera;
 		this.swarm = b.swarm;
 		this.selfMultiplier = b.selfMultiplier;
+		this.coreMult = b.coreMult;
+		this.otherMult = b.otherMult;
 		this.shortbow = b.shortbow;
 		this.ability = b.ability;
 	}
@@ -150,7 +154,7 @@ public final class ItemDef {
 	/** Item-wide multiplier and dungeon stage, applied once to the summed terms. */
 	private StatBlock finish(StatBlock sum) {
 		StatBlock scaled = sum.times(selfMultiplier);
-		return dungeonItem ? scaled.scaled(Scale.SB_CATA_MULT, Scale.SB_STAR_MULT) : scaled;
+		return dungeonItem ? scaled.scaled(coreMult, otherMult) : scaled;
 	}
 
 	public static Builder of(String displayName, ItemCategory category) {
@@ -171,6 +175,8 @@ public final class ItemDef {
 		private boolean chimera = false;
 		private boolean swarm = false;
 		private double selfMultiplier = 1.0;
+		private double coreMult = Scale.SB_CATA_MULT;
+		private double otherMult = Scale.SB_STAR_MULT;
 		private boolean shortbow = false;
 		private ItemDef.Ability ability = null;
 
@@ -253,6 +259,13 @@ public final class ItemDef {
 		/** Multiplier on this item's OWN stats only. For the Necron Head Bonus (§1.10): x2 helmet stats in M7. */
 		public Builder selfMultiplier(double m) {
 			this.selfMultiplier = m;
+			return this;
+		}
+
+		/** Kuudra armour's dungeon stage, {@link Scale#KUUDRA_CORE_MULT} / {@link Scale#KUUDRA_OTHER_MULT}. */
+		public Builder kuudra() {
+			this.coreMult = Scale.KUUDRA_CORE_MULT;
+			this.otherMult = Scale.KUUDRA_OTHER_MULT;
 			return this;
 		}
 

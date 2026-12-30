@@ -240,6 +240,27 @@ public final class Items {
 		register(altStorm("Necrotic Storm's Leggings", ReforgeId.NECROTIC).with(Upgrade.SMARTY_PANTS).build());
 		register(altStorm("Necrotic Storm's Boots", ReforgeId.NECROTIC).build());
 
+		// Dungeonized Kuudra Armor (plugin/KuudraArmor): Infernal tier, base stats per the items API (helmets Int 38,
+		// the rest 13). Same reforge, enchant and gems as the piece each replaces; gems in Combat slots.
+		register(terrorPiece("Ancient Infernal Terror Helmet", 38).with(Upgrade.BIG_BRAIN).build());
+		register(terrorPiece("Ancient Infernal Terror Chestplate", 13).with(Upgrade.REFLECTION).build());
+		register(terrorPiece("Ancient Infernal Terror Leggings", 13).with(Upgrade.SMARTY_PANTS).build());
+		register(terrorPiece("Ancient Infernal Terror Boots", 13).build());
+		register(crimsonPiece("Ancient Infernal Crimson Helmet", 38).with(Upgrade.BIG_BRAIN).build());
+		register(crimsonPiece("Ancient Infernal Crimson Chestplate", 13).with(Upgrade.REFLECTION).build());
+		register(crimsonPiece("Ancient Infernal Crimson Leggings", 13).with(Upgrade.SMARTY_PANTS).build());
+		register(crimsonPiece("Ancient Infernal Crimson Boots", 13).build());
+		register(auroraPiece("Ancient Infernal Aurora Helmet", 693, ReforgeId.ANCIENT, Gemstones.Type.ONYX)
+				.base(Stat.ABILITY_DAMAGE, 40).with(Upgrade.BIG_BRAIN).build());
+		register(auroraPiece("Ancient Infernal Aurora Chestplate", 441, ReforgeId.ANCIENT, Gemstones.Type.ONYX).with(Upgrade.REFLECTION).build());
+		register(auroraPiece("Ancient Infernal Aurora Leggings", 441, ReforgeId.ANCIENT, Gemstones.Type.ONYX).with(Upgrade.SMARTY_PANTS).build());
+		register(auroraPiece("Ancient Infernal Aurora Boots", 441, ReforgeId.ANCIENT, Gemstones.Type.ONYX).build());
+		register(auroraPiece("Necrotic Infernal Aurora Helmet", 693, ReforgeId.NECROTIC, Gemstones.Type.SAPPHIRE)
+				.base(Stat.ABILITY_DAMAGE, 40).with(Upgrade.BIG_BRAIN).build());
+		register(auroraPiece("Loving Infernal Aurora Chestplate", 441, ReforgeId.LOVING, Gemstones.Type.SAPPHIRE).with(Upgrade.REFLECTION).build());
+		register(auroraPiece("Necrotic Infernal Aurora Leggings", 441, ReforgeId.NECROTIC, Gemstones.Type.SAPPHIRE).with(Upgrade.SMARTY_PANTS).build());
+		register(auroraPiece("Necrotic Infernal Aurora Boots", 441, ReforgeId.NECROTIC, Gemstones.Type.SAPPHIRE).build());
+
 		// Hotbar heads. Ancient is rarity-keyed: Mythic Spirit Mask 35/50/25, Epic Bonzo's Mask 18/50/16.
 		register(ItemDef.of("⚚ Ancient Spirit Mask", ItemCategory.ARMOR)
 				.rarity(Rarity.LEGENDARY)
@@ -302,6 +323,39 @@ public final class Items {
 				.base(Stat.INTELLIGENCE, 250)
 				.reforge(reforge)
 				.typedGem(Gemstones.Type.SAPPHIRE).combatGem(Gemstones.Type.SAPPHIRE);
+	}
+
+	/** Terror piece: 126 Crit Damage + its Int, Ancient, 2 x Jasper like Necron. */
+	private static ItemDef.Builder terrorPiece(String name, double intelligence) {
+		return ItemDef.of(name, ItemCategory.ARMOR)
+				.rarity(Rarity.LEGENDARY)
+				.base(Stat.CRIT_DAMAGE, 126)
+				.base(Stat.INTELLIGENCE, intelligence)
+				.reforge(ReforgeId.ANCIENT)
+				.combatGem(Gemstones.Type.JASPER).combatGem(Gemstones.Type.JASPER)
+				.kuudra();
+	}
+
+	/** Crimson piece: 76 Strength, 50 Crit Damage + its Int, otherwise as {@link #terrorPiece}. */
+	private static ItemDef.Builder crimsonPiece(String name, double intelligence) {
+		return ItemDef.of(name, ItemCategory.ARMOR)
+				.rarity(Rarity.LEGENDARY)
+				.base(Stat.STRENGTH, 76)
+				.base(Stat.CRIT_DAMAGE, 50)
+				.base(Stat.INTELLIGENCE, intelligence)
+				.reforge(ReforgeId.ANCIENT)
+				.combatGem(Gemstones.Type.JASPER).combatGem(Gemstones.Type.JASPER)
+				.kuudra();
+	}
+
+	/** Aurora piece: Sapphire plus the second gem of the Storm's piece it replaces (Onyx on Ancient, else Sapphire). */
+	private static ItemDef.Builder auroraPiece(String name, double intelligence, ReforgeId reforge, Gemstones.Type second) {
+		return ItemDef.of(name, ItemCategory.ARMOR)
+				.rarity(Rarity.LEGENDARY)
+				.base(Stat.INTELLIGENCE, intelligence)
+				.reforge(reforge)
+				.combatGem(Gemstones.Type.SAPPHIRE).combatGem(second)
+				.kuudra();
 	}
 
 	/** Null if the item grants no stats (utility item, empty slot). */

@@ -278,7 +278,7 @@ public final class Deaths {
 		for(Player p : Bukkit.getOnlinePlayers()) {
 			if(Utils.actionBarOwnedThisTick(p)) continue;
 			if(CheatDeath.hasCooldowns(p) || items.combat.RagnarockAxe.ticksLeft(p) > 0
-					|| !pets.Pets.actionBarSegment(p).isEmpty()) {
+					|| !pets.Pets.actionBarSegment(p).isEmpty() || damage.HydraStrike.stacks(p) > 0 || damage.Dominus.stacks(p) > 0) {
 				Utils.sendActionBar(p, Component.empty());
 			}
 		}

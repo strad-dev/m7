@@ -5,6 +5,8 @@ import damage.Mayor;
 import plugin.BadBonzo;
 import plugin.BatBug;
 import plugin.ChimeraBows;
+import plugin.DungeonbreakerBug;
+import plugin.KuudraArmor;
 import plugin.WatcherFix;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -16,7 +18,7 @@ import org.jspecify.annotations.NonNull;
 import plugin.Utils;
 
 /**
- * {@code /dungeonsettings [difficulty [<mode>] | mayor [<jerry_paul|paul|jerry|other|derpy>] | watcherfix [<on|off>] | badbonzo [<on|off>] | batbug [<on|off>] | chimerabows [<on|off>]]} - this server's
+ * {@code /dungeonsettings [difficulty [<mode>] | mayor [<jerry_paul|paul|jerry|other|derpy>] | watcherfix [<on|off>] | badbonzo [<on|off>] | batbug [<on|off>] | chimerabows [<on|off>] | dungeonbreakerbug [<on|off>] | kuudraarmor [<off|terror|crimson>]]} - this server's
  * dungeon settings (MAP.md §0). No args prints them; a setting with no value steps it to the next value.
  * <p>
  * Four independent settings, any combination is valid:
@@ -48,7 +50,7 @@ import plugin.Utils;
  */
 public class DungeonSettings implements CommandExecutor {
 	private static final String USAGE =
-			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off] | chimerabows [on|off] | autostep [on|sneak|off] | gravity [on|off]]";
+			"<red>Usage: /dungeonsettings [difficulty [" + modeIds() + "] | mayor [jerry_paul|paul|jerry|other|derpy] | watcherfix [on|off] | badbonzo [on|off] | batbug [on|off] | chimerabows [on|off] | dungeonbreakerbug [on|off] | kuudraarmor [off|terror|crimson] | autostep [on|sneak|off] | gravity [on|off]]";
 
 	/**
 	 * Typed mode names, joined from {@link Difficulty} so the usage line can't drift from the enum.
@@ -83,6 +85,8 @@ public class DungeonSettings implements CommandExecutor {
 			case "badbonzo" -> badBonzo(sender, args);
 			case "batbug" -> batBug(sender, args);
 			case "chimerabows" -> chimeraBows(sender, args);
+			case "dungeonbreakerbug" -> dungeonbreakerBug(sender, args);
+			case "kuudraarmor" -> kuudraArmor(sender, args);
 			case "autostep" -> autostep(sender, args);
 			case "gravity" -> gravity(sender, args);
 			default -> sender.sendMessage(Utils.msg(USAGE));
@@ -111,6 +115,12 @@ public class DungeonSettings implements CommandExecutor {
 		sender.sendMessage(Utils.msg("<dark_gray>- <gray>chimerabows: <yellow><value>  <dark_gray><desc>",
 				Placeholder.unparsed("value", ChimeraBows.current().id()),
 				Placeholder.unparsed("desc", describe(ChimeraBows.current()))));
+		sender.sendMessage(Utils.msg("<dark_gray>- <gray>dungeonbreakerbug: <yellow><value>  <dark_gray><desc>",
+				Placeholder.unparsed("value", DungeonbreakerBug.current().id()),
+				Placeholder.unparsed("desc", describe(DungeonbreakerBug.current()))));
+		sender.sendMessage(Utils.msg("<dark_gray>- <gray>kuudraarmor: <yellow><value>  <dark_gray><desc>",
+				Placeholder.unparsed("value", KuudraArmor.current().id()),
+				Placeholder.unparsed("desc", describe(KuudraArmor.current()))));
 		if(sender instanceof Player p) {
 			sender.sendMessage(Utils.msg("<dark_gray>- <gray>autostep: <yellow>" + plugin.Talismans.autostep(p).id
 					+ "  <dark_gray>yours only: step height " + plugin.Talismans.STEP_HEIGHT + " (sneak = off while sneaking) at run start, the Autostep Talisman item switches it"));
@@ -291,6 +301,44 @@ public class DungeonSettings implements CommandExecutor {
 		announce(by, "Chimera Bows", SettingsMenu.label(next));
 	}
 
+	private static void dungeonbreakerBug(CommandSender sender, String[] args) {
+		DungeonbreakerBug next;
+		if(args.length >= 2) {
+			next = DungeonbreakerBug.parse(args[1]);
+			if(next == null) {
+				sender.sendMessage(Utils.msg(USAGE));
+				return;
+			}
+			DungeonbreakerBug.set(next);
+		} else {
+			next = DungeonbreakerBug.toggle();
+		}
+		applyDungeonbreakerBug(next, sender);
+	}
+
+	static void applyDungeonbreakerBug(DungeonbreakerBug next, CommandSender by) {
+		announce(by, "Dungeonbreaker Bug", SettingsMenu.label(next));
+	}
+
+	private static void kuudraArmor(CommandSender sender, String[] args) {
+		KuudraArmor next;
+		if(args.length >= 2) {
+			next = KuudraArmor.parse(args[1]);
+			if(next == null) {
+				sender.sendMessage(Utils.msg(USAGE));
+				return;
+			}
+			KuudraArmor.set(next);
+		} else {
+			next = KuudraArmor.toggle();
+		}
+		applyKuudraArmor(next, sender);
+	}
+
+	static void applyKuudraArmor(KuudraArmor next, CommandSender by) {
+		announce(by, "Dungeonized Kuudra Armor", SettingsMenu.label(next));
+	}
+
 	/** One line on what a value means. MiniMessage: inserted as a parsed placeholder. */
 	private static String describe(Difficulty d) {
 		return switch(d) {
@@ -316,6 +364,14 @@ public class DungeonSettings implements CommandExecutor {
 
 	private static String describe(ChimeraBows c) {
 		return "Apply Chimera V as the Ultimate Enchant to all of your Bows! (experimental)";
+	}
+
+	private static String describe(DungeonbreakerBug d) {
+		return "Make Dungeonbreaker behave more similar to Hypixel (experimental)";
+	}
+
+	private static String describe(KuudraArmor t) {
+		return "Replaces Necron Armor with Terror or Crimson, and Storm Armor with Aurora (experimental)";
 	}
 
 	private static String describe(BatBug b) {

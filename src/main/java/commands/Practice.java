@@ -34,8 +34,9 @@ import java.util.Map;
  *    phase's default location, then starts it.
  * 3. "--no-teleport" skips the teleport. Bare "classic"/"perfect_rng"/"rta" sets the damage mode (MAP.md §0),
  *    a damage.Mayor id the mayor, "on"/"off" Fix Watcher Bug, "badbonzo=on"/"badbonzo=off" Bad Bonzo, "batbug=on"/"batbug=off" Bat Bug,
- *    "chimerabows=on"/"chimerabows=off" Chimera Bows; omitted,
- *    current settings stand, so standalone keeps whatever /dungeonsettings set. The network always sends all six.
+ *    "chimerabows=on"/"chimerabows=off" Chimera Bows, "dungeonbreakerbug=on|off" Dungeonbreaker Bug,
+ *    "kuudraarmor=off|terror|crimson" Dungeonized Kuudra Armor; omitted,
+ *    current settings stand, so standalone keeps whatever /dungeonsettings set. The network always sends all eight.
  * 4. Runs the boss and server instructions. Pre-run delay is 60 ticks (3s); a bare integer overrides it: the network sends
  *    "m7:m7practice <section> 400" for a 20s window. See Server.serverInstructions.
  *
@@ -112,6 +113,12 @@ public class Practice implements CommandExecutor {
 		}
 		if(plugin.ChimeraBows.enabled()) {
 			org.bukkit.Bukkit.broadcast(Utils.msg("<gold><bold>CHIMERA BOWS<reset><gray> is on.  <light_purple>Experimental."));
+		}
+		if(plugin.DungeonbreakerBug.enabled()) {
+			org.bukkit.Bukkit.broadcast(Utils.msg("<gold><bold>DUNGEONBREAKER BUG<reset><gray> is on.  <light_purple>Experimental."));
+		}
+		if(plugin.KuudraArmor.enabled()) {
+			org.bukkit.Bukkit.broadcast(Utils.msg("<gold><bold>DUNGEONIZED KUUDRA ARMOR<reset><gray> is on.  <light_purple>Experimental."));
 		}
 		if(plugin.WatcherFix.enabled()) {
 			org.bukkit.Bukkit.broadcast(Utils.msg("<gold><bold>FIX WATCHER BUG<reset><gray> is on."));
@@ -243,54 +250,66 @@ public class Practice implements CommandExecutor {
 	 * ({@code M7Bridge.resetToSpectators}) or another plugin's.
 	 */
 	public static void endPractice(World world) {
+		// Every step guarded: one throwing used to skip the rest, leaving the bosses, their tickers and the network's
+		// slot behind (a Set.of NPE in Maxor's resetState did exactly that).
 		// FIRST: bank what the party finished. A cancelled, timed-out, force-ended or abandoned run has no ending
 		// to report, so otherwise the splits and clear milestones it reached are lost. No-op if already reported
 		// (win, wipe, Storm fail). Must precede setPracticeMode(false) (signalRunComplete won't fire outside
 		// practice mode) and ClearManager.stop, which destroys what the result reads.
-		WitherActions.signalRunAbandoned();
-		WitherActions.setPracticeMode(false);
+		step("signalRunAbandoned", WitherActions::signalRunAbandoned);
+		step("setPracticeMode", () -> WitherActions.setPracticeMode(false));
 		// After the abandon signal, which reads it to stay quiet.
-		scenario.Scenarios.stop();
+		step("Scenarios.stop", scenario.Scenarios::stop);
 		// Before the rest of the teardown, so a pending revival can't fire into it and mask durability bars come
 		// off instead of being saved into a loadout.
-		death.Deaths.reset();
-		instructions.clear.ClearManager.stop(world); // remove secrets/chests, restore hotbar map slot, stop HUD loop
-		Utils.cancelAllScheduled();
-		items.combat.RagnarockAxe.reset();
-		MovementAudit.cancelAll();
-		BossMotion.cancelAll();
-		Watcher.INSTANCE.arm(world, false);
+		step("Deaths.reset", death.Deaths::reset);
+		step("ClearManager.stop", () -> instructions.clear.ClearManager.stop(world)); // remove secrets/chests, restore hotbar map slot, stop HUD loop
+		step("cancelAllScheduled", Utils::cancelAllScheduled);
+		step("RagnarockAxe.reset", items.combat.RagnarockAxe::reset);
+		step("MovementAudit.cancelAll", MovementAudit::cancelAll);
+		step("BossMotion.cancelAll", BossMotion::cancelAll);
+		step("Watcher.arm", () -> Watcher.INSTANCE.arm(world, false));
 		// arm() only sets fields, so the Watcher's portal detector would keep scanning and warp players to Maxor
 		// after the run. forceCleanup stops it and closes the portal.
-		Watcher.forceCleanup();
+		step("Watcher.forceCleanup", Watcher::forceCleanup);
 		// Drop the boss lane before teardown: cancelAllScheduled can't reach it, and its un-held one-shots (Maxor's
 		// crystal respawn, the Wither King's) would fire into a dead session.
-		BossScheduler.clearAll();
+		step("BossScheduler.clearAll", BossScheduler::clearAll);
 		// S4 plate un-presses from a block tick it queues itself, so teardown mid-press can leave it powered, and a
 		// powered plate never fires Action.PHYSICAL again: S4 bricked for every later run. Forced off on both edges
 		// of a run; Server.serverSetup is the other.
-		listeners.GoldorListener.unpowerPlate(world);
+		step("unpowerPlate", () -> listeners.GoldorListener.unpowerPlate(world));
 		// S1 device writes blocks too (sea lantern over an obsidian cell, 16 input buttons), and its playback runs
 		// on tracked scheduleTasks that cancelAllScheduled just killed. So restore synchronously here, the "after"
 		// edge; Server.serverSetup is the "before".
-		instructions.bosses.goldor.GoldorSimonSays.INSTANCE.cleanup();
+		step("GoldorSimonSays.cleanup", instructions.bosses.goldor.GoldorSimonSays.INSTANCE::cleanup);
 		// Only caller of each boss's resetState. Without it an early end left Goldor active with gates blown open,
 		// the core entrance an invisible barrier, and every boss's flags set.
-		Maxor.INSTANCE.forceEndPhase();
-		Storm.INSTANCE.forceEndPhase();
-		Goldor.INSTANCE.forceEndPhase();
-		Necron.INSTANCE.forceEndPhase();
+		step("Maxor.forceEndPhase", Maxor.INSTANCE::forceEndPhase);
+		step("Storm.forceEndPhase", Storm.INSTANCE::forceEndPhase);
+		step("Goldor.forceEndPhase", Goldor.INSTANCE::forceEndPhase);
+		step("Necron.forceEndPhase", Necron.INSTANCE::forceEndPhase);
 		// Clear bosses, energy crystals, Wither King dragons/relics.
-		for(org.bukkit.entity.Entity e : world.getEntities()) {
-			if(e instanceof org.bukkit.entity.Wither
-					|| e instanceof org.bukkit.entity.EnderCrystal
-					|| e.getScoreboardTags().contains("SkyblockBoss")
-					|| e.getScoreboardTags().contains("TASWitherKing")
-					|| e.getScoreboardTags().contains("WitherKingDragon")
-					|| e.getScoreboardTags().contains("TASWitherKingRelic")
-					|| e.getScoreboardTags().contains("TASWatcher")) {
-				e.remove();
+		step("boss entity removal", () -> {
+			for(org.bukkit.entity.Entity e : world.getEntities()) {
+				if(e instanceof org.bukkit.entity.Wither
+						|| e instanceof org.bukkit.entity.EnderCrystal
+						|| e.getScoreboardTags().contains("SkyblockBoss")
+						|| e.getScoreboardTags().contains("TASWitherKing")
+						|| e.getScoreboardTags().contains("WitherKingDragon")
+						|| e.getScoreboardTags().contains("TASWitherKingRelic")
+						|| e.getScoreboardTags().contains("TASWatcher")) {
+					e.remove();
+				}
 			}
+		});
+	}
+
+	private static void step(String name, Runnable r) {
+		try {
+			r.run();
+		} catch(Throwable t) {
+			plugin.M7.getInstance().getLogger().log(java.util.logging.Level.SEVERE, "endPractice step '" + name + "' failed", t);
 		}
 	}
 }

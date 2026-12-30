@@ -265,7 +265,7 @@ public final class Scenarios {
 		}
 		Bukkit.getPluginManager().callEvent(new ScenarioCompleteEvent(new ScenarioCompleteEvent.Result(type.id(), requirements,
 				success, reason, startTick < 0 ? null : elapsed(), damage.Difficulty.current().id(), players,
-				plugin.ChimeraBows.enabled())));
+				plugin.ChimeraBows.enabled(), plugin.KuudraArmor.enabled())));
 	}
 
 	/** Forget the scenario. From {@code Practice.prepareRun} and {@code Practice.endPractice}. */

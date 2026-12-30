@@ -256,7 +256,8 @@ public class Utils {
 	 * <b>The one action-bar send.</b> Every HUD goes through here: {@link #broadcastActionBar} for the boss bars,
 	 * directly for the per-player ones (Storm pad colour, clear HUD).
 	 * <p>
-	 * Appends the per-player segments (pet in Realistic, Rag Axe, cheat-death cooldowns): one slot, so the only way
+	 * Appends the per-player segments (pet in Realistic, Rag Axe, cheat-death cooldowns) and leads with the Hydra Strike /
+	 * Dominus stack count: one slot, so the only way
 	 * two writers coexist is for one to own the append. Stamps the tick so {@code Deaths}' fallback won't overwrite
 	 * a live HUD; boss bars draw at tick start, ahead of it. A cleared bar still shows the cooldowns, so clearing a
 	 * boss HUD doesn't blank a timer the player is reading.
@@ -267,7 +268,12 @@ public class Utils {
 				+ death.CheatDeath.actionBarSuffix(p);
 		// Segments are the whole bar when nothing else owns it (Goldor has no HUD); a leading "| " looks cut off.
 		if(!extra.isEmpty() && plain(bar).isEmpty()) extra = extra.substring(ACTION_BAR_SEPARATOR.length());
-		p.sendActionBar(extra.isEmpty() ? bar : bar.append(msg(extra)));
+		Component out = extra.isEmpty() ? bar : bar.append(msg(extra));
+		String stacks = damage.HydraStrike.actionBarIndicator(p) + damage.Dominus.actionBarIndicator(p);
+		if(!stacks.isEmpty()) {
+			out = Component.empty().append(msg(stacks + (plain(out).isEmpty() ? "" : ACTION_BAR_SEPARATOR))).append(out);
+		}
+		p.sendActionBar(out);
 		actionBarTick.put(p.getUniqueId(), nmsServer().getTickCount());
 	}
 

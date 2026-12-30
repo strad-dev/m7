@@ -170,9 +170,15 @@ public class CustomItems implements Listener {
 		// held item contributes nothing. Before, a Precise Terminator punch folded in its 320 Damage, Strength and
 		// 250 Crit Damage.
 		Item item = ItemRegistry.of(held);
+		double sb;
 		if(item instanceof Weapon weapon && weapon.swingsMelee()) {
-			damage.Damage.deal(target, damage.Damage.melee(p, target, held), DamageKind.NORMAL, p, DamagePath.MELEE);
-		} else damage.Damage.dealPunch(target, damage.Damage.punch(p, target), p);
+			sb = damage.Damage.melee(p, target, held);
+			damage.Damage.deal(target, sb, DamageKind.NORMAL, p, DamagePath.MELEE);
+		} else {
+			sb = damage.Damage.punch(p, target);
+			damage.Damage.dealPunch(target, sb, p);
+		}
+		damage.Dominus.onMeleeHit(p, sb);
 	}
 
 	// ===================================== listeners =====================================
@@ -479,6 +485,8 @@ public class CustomItems implements Listener {
 	 */
 	public static void resetBerserkDamage() {
 		damage.CombatState.reset();
+		damage.HydraStrike.reset();
+		damage.Dominus.reset();
 		damage.TargetDebuffs.reset();
 		damage.Procs.reset();
 		damage.DamageNumbers.reset();

@@ -156,8 +156,10 @@ public final class RagnarockAxe implements Weapon, AbilityItem {
 		@EventHandler(priority = EventPriority.MONITOR)
 		public void onSlot(PlayerInventorySlotChangeEvent e) {
 			Player p = e.getPlayer();
-			if(!ragCastStart.containsKey(p.getUniqueId()) || e.getSlot() != p.getInventory().getHeldItemSlot()) return;
-			if(!isRag(e.getNewItemStack())) swapOff(p);
+			if(!ragCastStart.containsKey(p.getUniqueId())) return;
+			// Not e.getSlot(): Paper converts it through the OPEN view, so with a menu open (/stats armor swap) an armor
+			// slot can read as the held hotbar slot. Ask the hand itself; the event fires after the change.
+			if(!isRag(p.getInventory().getItemInMainHand())) swapOff(p);
 		}
 
 		private static boolean isRag(ItemStack it) {

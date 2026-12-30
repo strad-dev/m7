@@ -140,8 +140,10 @@ public final class M7 extends JavaPlugin {
 		// One driver for every DoT chain (Fire Aspect, Venomous), not a task per proc.
 		damage.Procs.start();
 		items.tools.Dungeonbreaker.start();
+		damage.Dominus.start();
 
 		MaxSpeedSync.start();
+		QuiverArrow.start();
 		Talismans.start();
 		// Terminator fire poller (5-tick cooldown, 4 with Thermodynamic).
 		getServer().getScheduler().runTaskTimer(this, items.bows.Terminator::pollAll, 1L, 1L);
